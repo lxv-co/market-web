@@ -131,7 +131,7 @@ export class SeoMetaService {
     if (loc?.origin && loc.origin !== 'null') {
       return loc.origin;
     }
-    return 'https://localhost:3000';
+    return 'https://lxv.app';
   }
 
   syncMetadata(): void {

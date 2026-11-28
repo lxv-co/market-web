@@ -11,6 +11,11 @@ import { wrapTime } from 'hono/timing';
 import { existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createEnterpriseHonoApp } from './server/enterprise-api';
+import { assertValidEnvironment } from './server/env-validator';
+
+// Enforce strict enterprise & defense environment validation at startup
+assertValidEnvironment();
+
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 

@@ -56,13 +56,16 @@ function resolvePublicOrigin(c: Context): string {
         return `${parsed.protocol}//${parsed.host}`;
       }
     } catch {
-      // Fallback to request headers
+      // Fallback
     }
   }
 
-  const hostHeader = (c.req.header('x-forwarded-host') || c.req.header('host') || 'localhost:3000')
+  const hostHeader = (c.req.header('x-forwarded-host') || c.req.header('host') || '')
     .replace(/[^\w.:-]/g, '')
     .slice(0, 128);
+  if (!hostHeader || hostHeader.includes('localhost') || hostHeader.includes('127.0.0.1')) {
+    return 'https://lxv.app';
+  }
   const proto = c.req.header('x-forwarded-proto') === 'https' ? 'https' : 'http';
   return `${proto}://${hostHeader}`;
 }

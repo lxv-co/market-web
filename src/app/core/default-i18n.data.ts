@@ -284,7 +284,7 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
       sections: [
         {
           heading: '1. Accountability & Purpose Limitation',
-          body: 'Sovereign Clean Infrastructure Inc. collects business contact details (name, work email, organization, role, partnership track, and project notes) solely to respond to executive briefing requests and evaluate mutual NDA eligibility. Inquiries are handled under oversight of our Privacy Officer at privacy@sovereign-infrastructure.example.',
+          body: 'Sovereign Clean Infrastructure Inc. collects business contact details (name, work email, organization, role, partnership track, and project notes) solely to respond to executive briefing requests and evaluate mutual NDA eligibility. Inquiries are handled under oversight of our Privacy Officer at privacy@lxv.app.',
         },
         {
           heading: '2. Safeguards & Cross-Border Transparency',
@@ -368,7 +368,7 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
         },
         {
           heading: '2. Feedback & Alternative Formats',
-          body: 'If you encounter an accessibility barrier or require executive briefing materials in an alternative format, please contact briefings@sovereign-infrastructure.example.',
+          body: 'If you encounter an accessibility barrier or require executive briefing materials in an alternative format, please contact briefings@lxv.app.',
         },
       ],
     },
@@ -378,7 +378,7 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
     legalName: 'Sovereign Clean Infrastructure Inc.',
     tagline:
       'Integrated closed-loop thermal power, Canadian-hosted AI compute, and critical-mineral co-location built on repurposed Alberta industrial corridors.',
-    email: 'briefings@sovereign-infrastructure.example',
+    email: 'briefings@lxv.app',
     phone: '+1-403-555-0148',
     streetAddress: 'Suite 1400, 333 7 Avenue SW',
     city: 'Calgary, AB',
