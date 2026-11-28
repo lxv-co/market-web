@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Allow: /l/
+Allow: /legal/
+Allow: /sitemap
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: /sitemap.xml

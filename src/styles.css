@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --surface: #121317;
+    --surface-dim: #121317;
+    --surface-bright: #38393d;
+    --surface-container-lowest: #0d0e12;
+    --surface-container-low: #1a1b20;
+    --surface-container: #1f1f24;
+    --surface-container-high: #292a2e;
+    --surface-container-highest: #343439;
+    --on-surface: #e3e2e7;
+    --on-surface-variant: #cfc2d5;
+    --outline: #988d9e;
+    --outline-variant: #4d4353;
+    --primary: #dfb7ff;
+    --on-primary: #4b007e;
+    --primary-container: #6a0dad;
+    --on-primary-container: #d4a1ff;
+    --secondary: #59dad1;
+    --on-secondary: #003734;
+    --secondary-container: #00a8a0;
+    --on-secondary-container: #003532;
+    --tertiary: #65dbb1;
+    --on-tertiary: #003828;
+    --tertiary-container: #00523c;
+    --patina: #3EB991;
+    --roman-aqua: #20B2AA;
+    --imperial-purple: #6A0DAD;
+    --gunmetal: #0D0E12;
+    --conchoidal: #8C94A8;
+    --vitreous: #F5FFFA;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--gunmetal);
+    color: var(--on-surface);
+    font-family: 'Lexend', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-heading {
+    font-family: 'Comfortaa', system-ui, sans-serif;
+    text-wrap: balance;
+  }
+}
+
+/* Verdigris Roman Glassmorphism Utilities */
+.roman-glass {
+  background: rgba(18, 20, 26, 0.74);
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  border: 1px solid rgba(140, 148, 168, 0.16);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+}
+
+.roman-glass-elevated {
+  background: rgba(26, 29, 36, 0.9);
+  backdrop-filter: blur(24px) saturate(130%);
+  -webkit-backdrop-filter: blur(24px) saturate(130%);
+  border: 1px solid rgba(62, 185, 145, 0.25);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8), 0 0 24px rgba(32, 178, 170, 0.12);
+}
+
+.roman-glass-hover {
+  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.roman-glass-hover:hover {
+  background: rgba(26, 29, 36, 0.86);
+  border-color: rgba(62, 185, 145, 0.35);
+}
+
+.glow-patina {
+  box-shadow: 0 0 20px rgba(62, 185, 145, 0.35);
+}
+
+.glow-purple {
+  box-shadow: 0 0 24px rgba(106, 13, 173, 0.35);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0d0e12;
+}
+::-webkit-scrollbar-thumb {
+  background: #343439;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3eb991;
+}

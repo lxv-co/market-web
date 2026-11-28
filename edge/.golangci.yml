@@ -1,0 +1,19 @@
+version: "2"
+linters:
+  enable:
+    - bodyclose
+    - errcheck
+    - gosec
+    - govet
+    - ineffassign
+    - modernize
+    - nilerr
+    - staticcheck
+    - unused
+linters-settings:
+  gosec:
+    excludes:
+      - G103 # Audited unsafe.String/unsafe.Slice zero-copy views over immutable mmap slabs
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

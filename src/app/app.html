@@ -1,0 +1,23 @@
+<div class="min-h-screen bg-[#0D0E12] text-[#E3E2E7] flex flex-col justify-between relative selection:bg-[#3EB991] selection:text-[#0D0E12]">
+  <!-- Subtle Verdigris atmospheric backdrop -->
+  <div
+    class="absolute top-0 left-0 w-full h-[760px] pointer-events-none"
+    style="background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(106, 13, 173, 0.14), rgba(32, 178, 170, 0.08) 45%, transparent 80%);"
+    aria-hidden="true"
+  ></div>
+
+  <app-top-nav />
+  <app-error-boundary-banner />
+
+  <main id="main-content" tabindex="-1" class="flex-grow focus:outline-none">
+    <router-outlet />
+  </main>
+
+  @defer (hydrate on interaction) {
+    <app-footer-bar />
+  } @placeholder {
+    <footer class="py-14 px-6 min-h-[240px]" aria-hidden="true"></footer>
+  }
+
+  <app-cookie-consent-bar />
+</div>

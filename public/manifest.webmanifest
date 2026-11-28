@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Sovereign AI & Autonomous Platform",
+  "short_name": "Sovereign AI",
+  "description": "Zoneless Angular SSR enterprise boilerplate with LibSQL localization and structured Schema.org discovery.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0D0E12",
+  "background_color": "#0D0E12",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

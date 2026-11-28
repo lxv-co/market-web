@@ -1,0 +1,110 @@
+name: Full-Stack CI, Go Edge & Lighthouse Verification
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  verify-stack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Run Go Edge Tests, Vet & Build Binaries
+        run: |
+          cd edge
+          go test -race -covermode=atomic -v ./...
+          go vet ./...
+          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/sovereign-edge ./cmd/server
+          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/canonical ./cmd/canonical
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v1
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Typecheck, Lint & Production Build
+        run: |
+          npm run typecheck
+          npm run lint
+          npm run build
+          npm run build:edge
+
+      - name: Run Hono, LibSQL & Edge Pipeline Tests
+        run: npm run test:server
+
+  lighthouse-audit:
+    needs: verify-stack
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Build & Start Go Canonical Binary
+        run: |
+          cd edge/cmd/canonical
+          go build -o ../../../canonical-server main.go
+          cd ../../..
+          nohup ./canonical-server > /tmp/canonical.log 2>&1 &
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Dependencies & Build Production SSR
+        run: |
+          npm ci
+          npm run build
+
+      - name: Start Hono + Angular SSR Production Server
+        run: |
+          PORT=3000 nohup node dist/app/server/server.mjs > /tmp/ssr.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/api/health > /dev/null; then
+              echo "SSR server ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "SSR server failed healthcheck"
+          exit 1
+
+      - name: Run Lighthouse CI Audit
+        uses: treosh/lighthouse-ci-action@v11
+        with:
+          urls: |
+            http://localhost:3000/
+            http://localhost:3000/l/architecture
+          budgets: |
+            - path: '/*'
+              minScores:
+                performance: 100
+                accessibility: 100
+                best-practices: 100
+                seo: 100
+              maxNumericValues:
+                first-contentful-paint: 300
+          uploadArtifacts: true
+          temporaryPublicStorage: true

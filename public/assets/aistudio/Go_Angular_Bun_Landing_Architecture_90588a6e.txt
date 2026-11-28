@@ -1,0 +1,190 @@
+﻿Zero-Abstraction Landing Page Architecture with Go 1.22, Zoneless Angular, and Bun
+To achieve a perfect 100 across all Google Lighthouse categories, target a sub-300 ms First Contentful Paint (FCP), and guarantee zero Cumulative Layout Shift (CLS) without third-party assets or Node.js runtime overhead, this system splits execution cleanly between build-time view compilation in Bun and request-time delivery in a Go 1.22+ net/http binary. Bun handles AOT compilation, ES module bundling, CSS lowering, pre-rendering of Angular templates via renderApplication, and integration testing. The Go edge binary memory-maps (mmap) the pre-rendered HTML slabs and pre-compressed static chunks into the OS page cache, negotiates HTTP/2 103 Early Hints, splices per-request security nonces and SEO metadata into <head> via pooled byte buffers, and serves live sitemaps from an atomic heap pointer.
+Three technical realities in the underlying runtimes dictate the exact shape of this bespoke architecture rather than permitting naive assumptions. First, Go's compress standard library provides gzip, flate, zlib, lzw, and read-only bzip2, but does not include compress/brotli; zero-dependency Brotli delivery therefore requires pre-compressing static payloads and template slabs at build time in Bun (via node:zlib's native brotliCompressSync) and streaming those mmap-backed .br buffers from Go. Second, Angular hydration relies on ngh index attributes, <!----> anchor comments, the <!--nghm--> integrity comment, and <script id="ng-state" type="application/json">; mutating markup inside <app-root> during Go byte-buffer splicing triggers NG0500 node-mismatch errors or NG0507 integrity failures, so Go injection must stay strictly inside <head> and sanitized ng-state boundaries. Third, Bun's native bun test --coverage tracks only % Funcs and % Lines without native branch coverage thresholds or LCOV BRDA/BRF records, requiring AST-level Istanbul instrumentation alongside bun:test and go test to verify 100% branch coverage.
+End-to-End Topology and Comparison Against Next.js
+Decoupling Angular SSR view generation from HTTP request handling eliminates JavaScript server cold starts and per-request V8/JSC rendering latency on cacheable landing routes. During the build phase, Angular's compiler (ngtsc) compiles standalone zoneless components, Bun bundles and tree-shakes the client ES modules (Bun.build with splitting: true and minify: true) alongside lowered CSS, and a Bun build script executes @angular/platform-server's renderApplication to emit hydration-ready HTML shells. For dynamic permutations (such as localized pricing tiers or campaign variants) that cannot be enumerated at build time, Go can invoke a persistent local Bun SSR worker over a Unix domain socket on cache miss, then cache and mmap the resulting HTML slab.
+Architectural Dimension
+	Go 1.22+ / Zoneless Angular / Bun System
+	Typical Next.js App Router Deployment
+	HTTP Edge & Concurrency
+	Raw Go 1.22+ net/http.ServeMux goroutine-per-connection; 1–3% CPU and ~1% memory runtime gains plus 2–14% PGO upside
+	Node.js or Edge serverless runtime; older serverless deployments reported ~1.5 s cold starts before Rust function optimizations
+	Compression Strategy
+	Build-time Brotli via Bun node:zlib + Go mmap static slabs; stdlib compress/gzip for dynamic spliced HTML
+	Runtime middleware or CDN-layer compression
+	Baseline JS Footprint
+	Vendor/comparison blog cites ~62.3 KB gzipped Angular baseline; reduced at initial load via zoneless mode and @defer (hydrate never)
+	Community builds report ~95–102 KB First Load JS for minimal routes, growing to 154–358 KB with shared chunks and UI kits
+	Hydration Model
+	Incremental hydration (hydrate on interaction, hydrate never) + automatic JSAction event replay
+	React Server Components + selective Suspense hydration
+	Asset Priority Hints
+	Go HTTP/2 103 Early Hints (Link: rel=preload) flushed before 200 OK HTML
+	Link headers or <head> tags emitted once server rendering starts
+	Styling Engine
+	Handcrafted CSS variables + Bun's LightningCSS-derived bundler; zero runtime CSS-in-JS
+	Tailwind, CSS Modules, or CSS-in-JS depending on project setup
+	A rigorous comparison against Next.js requires acknowledging Angular's runtime size trade-off. A framework comparison article puts Angular's baseline bundle near 62.3 KB gzipped (with production checklists targeting <=180 KB gzipped and larger feature apps reaching 245 KB gzipped), whereas community reports place minimal React setups near 60 KB compressed and minimal Next.js routes at 95–102 KB First Load JS. To eclipse Next.js in Core Web Vitals, this architecture strips zone.js, @angular/animations (deprecated in v20.2), and @angular/router, confines initial client hydration exclusively to interactive conversion elements via Angular's incremental hydration boundaries, and relies on Go's single-digit-millisecond TTFB and HTTP/2 103 Early Hints—mirroring mechanisms that a Web Components SSR benchmark showed can reduce FCP by ~400 ms relative to Next.js when shipping smaller initial payloads.
+Go 1.22 Standard Library HTTP/2 and Memory-Mapped Server Layer
+Routing, HTTP/2 Early Hints, and Memory-Mapped Caching
+Go 1.22 enhanced net/http.ServeMux with HTTP method matching, path wildcards (GET /l/{slug}), r.PathValue("slug"), and registration-time conflict detection, removing any justification for a third-party HTTP router. The server terminates TLS 1.3 with HTTP/2 enabled natively by net/http to satisfy Lighthouse's modern HTTP multiplexing audit. Upon matching a landing-page request, the handler immediately flushes an RFC 8297 http.StatusEarlyHints (103) header frame containing Link preload directives for the above-the-fold Largest Contentful Paint (LCP) image and primary hydration module before writing the 200 OK HTML stream:
+w.Header().Add("Link", "</assets/hero.avif>; rel=preload; as=image; fetchpriority=high")
+w.Header().Add("Link", "</app/main.js>; rel=modulepreload")
+w.WriteHeader(http.StatusEarlyHints)
+
+Static assets and pre-rendered route templates are cached directly in virtual memory using syscall.Mmap(int(f.Fd()), 0, size, syscall.PROT_READ, syscall.MAP_SHARED) during startup or cache warm-up. Because the mapped []byte slice points straight into the kernel page cache, serving immutable JS chunks, AVIF hero images, or template segments requires zero heap allocations and zero read() syscalls. Any dynamically rotated slabs release mappings via syscall.Munmap attached through runtime.AddCleanup. Because syscall.Mmap targets POSIX systems, production builds place the mapping logic behind //go:build unix build constraints with an os.ReadFile byte-slice fallback for non-Unix development environments.
+Bespoke Compression Middleware Without Third-Party Packages
+Since Go's standard compress directory omits Brotli (unlike gzip, flate, zlib, lzw, and bzip2 decompression), implementing compliant RFC 7932 Brotli compression in pure Go stdlib at request time is impractical without external packages. Instead, the build pipeline pre-compresses every static asset and every static non-injected HTML slab fragment at maximum Brotli quality in Bun using node:zlib's brotliCompressSync (natively supported in Bun since v1.1.8, with CVE fixes in v1.4.4+) alongside Bun.gzipSync().
+At runtime, Go's compression middleware checks Accept-Encoding (preferring br, then gzip), sets Vary: Accept-Encoding, and serves the corresponding pre-compressed mmap byte slice with zero CPU compression cost for static files. For dynamic HTML documents spliced per request (where fresh CSP nonces and dynamic SEO tags change the payload bytes), the middleware wraps http.ResponseWriter with a sync.Pool of standard library compress/gzip.Writer instances configured at gzip.BestSpeed to keep server response latency minimal.
+Security Headers and Cache Lifetimes for Best Practices 100
+Google Lighthouse's Best Practices category explicitly audits Trust and Safety policies alongside caching and console cleanliness. The Go middleware attaches the following response headers across HTML and asset handlers:
+Header
+	Configuration
+	Engineering Purpose & Lighthouse Audit
+	Strict-Transport-Security
+	max-age=63072000; includeSubDomains; preload
+	Satisfies strong HSTS policy audit
+	Content-Security-Policy
+	default-src 'self'; script-src 'nonce-<rand>' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'
+	Prevents XSS and clickjacking, enables Trusted Types, and authorizes Angular's inline hydration/event-replay scripts via a fresh per-request crypto/rand nonce
+	Cross-Origin-Opener-Policy
+	same-origin
+	Satisfies COOP origin isolation audit
+	X-Frame-Opti[span_77](start_span)[span_77](end_span)[span_79](start_span)[span_79](end_span)ons
+	DENY
+	Defense-in-depth against clickjacking alongside frame-ancestors
+	X-Content-Type-Options
+	nosniff
+	Blocks MIME-type sniffing
+	Cache-Control (HTML)
+	public, max-age=0, must-revalidate + ETag
+	Forces revalidation while preserving browser back/forward cache (bfcache); avoids no-store which breaks bfcache restoration
+	Cache-Control (Assets)
+	public, max-age=31536000, immutable
+	Satisfies "Use efficient cache lifetimes" on content-hashed chunks
+	Bespoke SSR Byte-Buffer Engine and Hydration Safety
+When Angular renders an application via renderApplication, it embeds a structured metadata manifest into the HTML so the client runtime can claim existing DOM nodes rather than destroying and recreating them—preventing visual flicker, CLS spikes, and redundant layout work. According to technical analyses of Angular's hydration pipeline and official error documentation, Angular attaches indexed ngh attributes (e.g., <app-root ngh="0">) to component hosts, maps view node counts inside <script id="ng-state" type="application/json"> (__nghData__), emits empty <!----> comments as anchors for @if and @for blocks, places an integrity comment (<!--nghm-->) immediately after <body>, and inserts jsaction attributes alongside an inline id="ng-event-dispatch-contract" script (window.__jsaction_bootstrap) to capture early clicks prior to hydration.
+If Go's SSR engine alters HTML structure or strips comments inside <app-root>, Angular detects the discrepancy and raises NG0500 (Hydration Node Mismatch) or NG0507 (missing <!--nghm--> marker), forcing destructive client re-rendering. To guarantee deterministic, sub-millisecond splicing without breaking hydration, the Go byte-buffer engine obeys a strict boundary protocol:
+1. Template partitioning at startup: When Go loads a pre-rendered HTML slab into mmap memory, it scans once for fixed sentinel tokens located strictly outside <app-root>: <!--GO:HEAD_META--> inside <head>, <!--GO:CSP_NONCE--> attributes on inline <script> tags (ng-event-dispatch-contract and ng-state), and <!--GO:STATE_INJECT--> inside a Go-owned JSON key within ng-state. The slab is stored as a slice of immutable [][]byte segments.
+2. Pooled bytes.Buffer assembly: Per request, Go acquires a pre-sized bytes.Buffer from a sync.Pool, writes the immutable mmap prefix/suffix slices verbatim, and injects only the dynamic <link rel="canonical">, JSON-LD <script>, cryptographic CSP nonce values, and escaped JSON state payload. No HTML comment nodes or whitespace inside <app-root> are ever touched.
+3. DOM-clobbering defense (CVE-2026-54267): Because Angular looks up serialized state via document.getElementById('ng-state'), binding untrusted id attributes anywhere in the document exposes hydration to DOM clobbering and TransferState poisoning (CVE-2026-54267). Templates must forbid dynamic id="ng-state" bindings, and Go must JSON-escape <, >, and & before writing dynamic state payloads into ng-state.
+To minimize initial JavaScript execution while eliminating layout shift, the root component configures provideClientH[span_18](start_span)[span_18](end_span)ydration()—which enables both Incremental Hydration and Event Replay by default in modern Angular. Static marketing sections (feature comparison tables, testimonials, legal footers) are wrapped in @defer (hydrate never), while interactive pricing calculators or lead-capture drawers use @defer (hydrate on interaction) or @defer (hydrate on viewport). During SSR, Angular renders the full main content of these @defer blocks (never the @placeholder), keeping initial CLS at zero while leaving their JavaScript bundles unhydrated until user interaction—with @placeholder blocks still declared to support any subsequent client-side transitions.
+Zoneless Signal-First Frontend, Vanilla Routing, and Handcrafted CSS
+Zoneless Execution and Signal State Layer
+In Angular v21+, zoneless change detection is enabled by default (and enabled via provideZonelessChangeDetection() in v20). Removing zone.js and zone.js/testing entirely from package.json and build polyfills eliminates global browser-API monkey patching, reduces bundle payload, and prevents redundant change-detection sweeps. All components operate with ChangeDetectionStrategy.OnPush compatibility so view updates trigger exclusively from Signal reads, bound template event handlers, or ComponentRef.setInput.
+Any asynchronous data resolution required during Bun's SSR pass runs inside inject(PendingTasks).run(...), ensuring Angular waits for completion before serializing ngh and ng-state. Client-only DOM work—such as intersection telemetry or smooth scroll anchoring—executes inside afterNextRender({ write: ..., read: ... }) hooks, which are skipped during SSR and phase-separated to eliminate forced reflows.
+Rather than importing @angular/router or an external state library, a bespoke Signal store and vanilla router coordinate navigation and conversion state using signal, computed, linkedSignal, and effect:
+@Injectable({ providedIn: 'root' })
+export class LandingRouteAndStateStore {
+ private readonly doc = inject(DOCUMENT);
+ private readonly req = inject(REQUEST, { optional: true });
+
+ readonly currentPath = signal<string>(this.resolveInitialPath());
+ readonly billingCycle = signal<'monthly' | 'annual'>('annual');
+ readonly selectedTier = linkedSignal<'monthly' | 'annual', 'starter' | 'pro' | 'scale'>({
+   source: this.billingCycle,
+   computation: (_cycle, prev) => prev?.value ?? 'pro',
+ });
+
+ readonly activeDiscountPct = computed(() => (this.billingCycle() === 'annual' ? 20 : 0));
+
+ constructor() {
+   afterNextRender(() => {
+     const win = this.doc.defaultView;
+     win?.addEventListener('popstate', () => this.currentPath.set(this.doc.location.pathname), {
+       passive: true,
+     });
+   });
+
+   effect(() => {
+     // Client-safe side effects driven strictly by stabilized Signal dependencies
+     const path = this.currentPath();
+     const tier = this.selectedTier();
+     if (this.doc.defaultView && path) {
+       this.doc.defaultView.history.replaceState(null, '', `{tier}`);
+     }
+   });
+ }
+
+ navigate(path: string, event?: Event): void {
+   event?.preventDefault();
+   this.doc.defaultView?.history.pushState(null, '', path);
+   this.currentPath.set(path);
+ }
+
+ private resolveInitialPath(): string {
+   if (this.req) return new URL(this.req.url).pathname;
+   return this.doc.location?.pathname || '/';
+ }
+}
+
+Because resolveInitialPath() derives the exact same initial route path from REQUEST on the server and DOCUMENT.location on the client before hydration begins, the initial @switch (store.currentPath()) branch matches identically across server and client.
+Handcrafted Hardware-Optimized CSS and Zero Third-Party Assets
+With @angular/animations deprecated as of v20.2, UI transitions rely purely on native CSS @starting-style, CSS transitions, and Angular's compiler-native animate.enter and animate.leave primitives. Design tokens—covering fluid clamp() typography scales, spacing grids, and high-contrast color palettes—are declared as CSS custom properties in :root and processed by Bun's built-in CSS bundler, which lowers CSS nesting and adds vendor prefixes without external frameworks or runtime CSS-in-JS.
+To guarantee zero CLS and avoid non-composited animations, interactive drawers and accordions animate exclusively via transform, opacity, and CSS Grid grid-template-rows: 0fr to 1fr transitions, wrapped in @media (prefers-reduced-motion: reduce) guards. Zero third-party assets are loaded: icons are inline SVGs, typography uses a system font stack (or locally bundled subset WOFF2 files with font-display: optional and size-adjusted fallback metrics), and hero visuals are local AVIF/WebP assets rendered with Angular's NgOptimizedImage directive (ngSrc, priority, explicit width and height, decoding="sync"). Critical above-the-fold CSS is inlined into <head> at build time so FCP never stalls on an external stylesheet.
+Dynamic SEO, Cryptographic Canonical Integrity, and Heap Sitemap Engine
+Search crawlers and browsers recognize canonicalization exclusively through <link rel="canonical"> and the HTTP Link: <...>; rel="canonical" header—there is no standard web protocol for a "cryptographic canonical header." However, high-concurrency edge servers are frequently vulnerable to Host-header and X-Forwarded-Host poisoning, where forged headers trick SSR templates into emitting malicious canonical URLs.
+The Go SEO layer closes this vector through a three-step cryptographic canonical pipeline:
+1. Allowlist normalization and HMAC verification: Go maintains a canonical origin allowlist and an in-memory HMAC-SHA256 key (crypto/hmac). Incoming request paths are normalized against registered ServeMux routes, stripped of tracking parameters, and signed into an internal X-Canonical-Sig verification header (and cache key) so no untrusted host string can ever enter the canonical URL or poison an mmap cache slot.
+2. Dual canonical & context-aware JSON-LD injection: Go emits the standard HTTP Link: <https://verified.origin/path>; rel="canonical" header and splices the matching <link rel="canonical"> tag plus context-aware SoftwareApplication, Organization, or FAQPage JSON-LD fragments (selected from pre-compiled RouteMeta structs by route/query context and nonce-tagged) into <!--GO:HEAD_META-->.
+3. Lock-free heap /sitemap.xml orchestration: Route metadata, lastmod timestamps, and priorities live inside an immutable SitemapSnapshot struct swapped via atomic.Pointer[SitemapSnapshot]. Whenever route content updates in memory, a background builder constructs fresh raw, Gzip, and Brotli XML buffers on the Go heap and swaps the pointer atomically—serving GET /sitemap.xml and GET /robots.txt directly from RAM with zero disk I/O or mutex contention.
+Bun Integration Suite and 100% Branch Coverage Verification
+Bun maximizes build and test throughput through its JavaScriptCore engine, native TypeScript transpilation, and Jest-compatible bun:test runner (describe, test, expect, beforeEach). Integration specs in bun:test spin up the compiled Go HTTP/2 binary on an ephemeral port, exercise every route, compression negotiation path (br, gzip, identity), CSP nonce rotation, HMAC canonical rejection case, and /sitemap.xml heap update, and assert against the rendered Angular hydration DOM markers (<!--nghm-->, ng-state, ngh).
+However, an engineering audit of Bun's native coverage engine reveals a critical limitation: official Bun coverage documentation confirms that bun test --coverage tracks only % Funcs and % Lines. Under [test] in bunfig.toml, coverageThreshold enforces only lines and functions (Bun parses a statements key but does not enforce it, and no branches key exists). Likewise, Bun's LCOV reporter does not emit BRDA, BRF, or BRH branch records—a gap tracked in oven-sh/bun#7100. In addition, outside --parallel, Bun only enforces threshold exit codes when the text reporter remains enabled alongside lcov.
+To guarantee verifiable 100% branch coverage across all custom Go and TypeScript logic without relying on incomplete metrics, CI enforces a two-tier coverage gate:
+Codebase Layer
+	Test Runner
+	Coverage Enforcement & Branch Verification Strategy
+	Go 1.22+ Backend (ServeMux, mmap, compression negotiation, byte-splicer, HMAC canonicals, heap sitemap)
+	go test -race -covermode=atomic
+	100% statement coverage + explicit unit cases covering every conditional branch (if/switch/error path) across httptest and live TLS HTTP/2 sockets
+	Bun Integration & Fast Unit Gate
+	bun test --coverage
+	coverageThreshold = { lines = 1.0, functions = 1.0 } and coverageReporter = ["text", "lcov"] in bunfig.toml (retaining "text" so threshold failures return non-zero exit codes)
+	TypeScript 100% Branch Gate (Signal store, Signal router, hydration helpers)
+	bun:test + Istanbul AST instrumentation (or node:inspector V8 coverage via Bun v1.4+ Vitest support)
+	Instrument custom .ts source with Istanbul (BRDA/BRF/BRH LCOV records) and fail CI if % Branch < 100%
+	Google Lighthouse 100 Verification Matrix and Production Checklist
+Google Lighthouse (v10+, including the October 2026 v13.6.0 Lantern simulator update) computes its Performance score from five weighted lab metrics, whereas Google Search evaluates real-user Chrome UX Report (CrUX) Core Web Vitals (LCP, INP, CLS at the 75th percentile). Every metric weight and audit pillar maps directly to controls engineered into this stack:
+Lighthouse Category
+	Metric / Audit
+	Weight / Standard
+	Architectural Guarantee
+	Performance
+	Total Blocking Time (TBT)
+	30%
+	Zoneless Signals, no @angular/animations, and @defer (hydrate never / on interaction) prevent main-thread tasks exceeding 50 ms
+	Performance
+	Largest Contentful Paint (LCP)
+	25%
+	HTTP/2 103 Early [span_111](start_span)[span_111](end_span)Hints (Link: rel=preload), NgOptimizedImage (priority, decoding="sync"), and mmap Brotli hero delivery
+	Performance
+	Cumulative Layout Shift (CLS)
+	25% (Target: 0)
+	Explicit width/height on all media, system/optional fonts, invariant SSR-to-client DOM (NG0500 eliminated), and incremental hydration without placeholder swaps
+	Performance
+	First Contentful Paint (FCP)
+	10% (Target: <300 ms)
+	Inlined critical CSS in <head>, mmap pre-compressed HTML, zero external asset origins, and zero Node cold starts
+	Performance
+	Speed Index (SI)
+	10%
+	Full above-the-fold HTML delivered in the initial server response with zero client-only skeleton flash
+	Accessibility
+	Landmarks, Contrast & Controls
+	WCAG AA
+	Semantic <header>, <main>, <nav>, <footer>, sequential headings, AA contrast CSS tokens, keyboard-focusable controls, aria-live="polite" on @defer regions, and no user-scalable=no
+	Best Practices
+	Trust, Safety & Hygiene
+	Audit Pass/Fail
+	HTTPS/HTTP2, HSTS, nonce CSP + Trusted Types, COOP same-origin, zero third-party cookies, zero console errors, bfcache-safe Cache-Control
+	SEO
+	Crawlability, Meta & Schema
+	Audit Pass/Fail
+	Verified canonical Link + <link rel="canonical">, context-aware JSON-LD, heap /sitemap.xml, robots.txt, valid viewport meta, and >=12 px mobile typography on >=60% of text
+	Note that because no independent benchmark exists for this exact Go 1.22 + Bun + zoneless Angular combination, achieving sub-300 ms FCP under Lighthouse's throttled mobile profile must be validated empirically in CI rather than assumed from localhost timings. Before shipping to production, validate the live binary against the following verification checklist:
+1. Fetch raw SSR HTML with curl (testing both Accept-Encoding: br and gzip) and verify <!--nghm--> immediately follows <body>, <!----> comment anchors remain intact inside <app-root>, and <script id="ng-state"> carries a fresh per-request nonce.
+2. Confirm in Chrome DevTools under 4x CPU throttling and disabled cache that zero NG0500 hydration warnings or CSP console errors appear, and verify clicks on @defer (hydrate on interaction) controls replay cleanly via JSAction.
+3. Execute at least three Lighthouse CLI runs across desktop and simulated mobile throttling to account for run-to-run simulator variance, confirming 100 across Performance, Accessibility, Best Practices, and SEO alongside 0 CLS and <300 ms FCP on target connectivity.
+Works cited
+1. Angular SSR with Cloudflare Pages and Bun, https://www.lechat.dev/blog/2024/angular-ssr-with-cloudflare-pages-and-bun 2. Go 1.22 is released! - The Go Programming Language, https://go.dev/blog/go1.22 3. Bundler | Bun Docs, https://bun.com/docs/bundler 4. Test runner – Bun wiki | Factory, https://factory.com/open-source-wikis/bun?page=apps%2Ftest-runner.md 5. net/http - Go Packages, https://pkg.go.dev/net/http 6. Page Cache and basic file operations | Viacheslav Biriukov, https://biriukov.dev/docs/page-cache/3-page-cache-and-basic-file-operations/ 7. Brotli on GO ? : r/golang - Reddit, https://www.reddit.com/r/golang/comments/m897wz/brotli_on_go/ 8. directory - compress - Go Packages, https://pkg.go.dev/compress 9. Node.js zlib module | API Reference - Bun, https://bun.com/reference/node/zlib 10. Bun v1.1.8 | Bun Blog, https://bun.com/blog/bun-v1.1.8 11. NG0500: Hydration Node Mismatch - Angular, https://angular.dev/errors/NG0500 12. CVE-2026-54267 - TuxCare Vulnerabilities, https://tuxcare.com/cve-tracker/cve/details/cve-2026-54267/ 13. Angular Client Hydration DOM Clobbering & Response-Cache, https://github.com/advisories/GHSA-rgjc-h3x7-9mwg 14. Code coverage | Bun Docs, https://bun.com/docs/test/code-coverage 15. Report test coverage of statements and branches #7100 - GitHub, https://github.com/oven-sh/bun/issues/7100 16. esbuild | Bun Docs, https://bun.com/docs/bundler/esbuild 17. @angular/platform-server – Angular wiki | Factory, https://factory.com/open-source-wikis/angular?page=packages%2Fplatform-server.md 18. React vs Vue vs Angular: Legacy Migration Guide (2026) - Medium, https://medium.com/@hashbyt/react-vs-vue-vs-angular-which-framework-for-legacy-migration-d3cccdd10c61 19. The Angular performance checklist I run before every release, https://rajatmalik.dev/articles/angular-performance-checklist.html 20. Angular 21: The Production-Ready Developer's Guide to What, https://medium.com/@mmourouh.dev/angular-21-the-production-ready-developers-guide-to-what-actually-matters-cbae59cd9b63 21. Svelte vs React: I Built the Same App in Both — Here's What I Learned, https://navanathjadhav.medium.com/svelte-vs-react-i-built-the-same-app-in-both-heres-what-i-learned-57f64cc0e9ca 22. Show HN: Nue – Apps lighter than a React button | Hacker News, https://news.ycombinator.com/item?id=43543241 23. Webpack 5 Adoption · vercel next.js · Discussion #23498 - GitHub, https://github.com/vercel/next.js/discussions/23498 24. http2/server_test.go - net - Git at Google, https://go.googlesource.com/net/+/master/http2/server_test.go 25. Lighthouse Report - Murray Eaton, https://www.murrayeaton.com/assets/Lighthouse/Murray%20Eaton%20Lighthouse.html 26. From client-only to SSR: building Gemkit, a SvelteKit-style, https://dev.to/mantou132/from-client-only-to-ssr-building-gemkit-a-sveltekit-style-framework-for-web-components-8ag 27. Routing Enhancements for Go 1.22 - The Go Programming Language, https://go.dev/blog/routing-enhancements 28. net/http/httptest - - The Go Programming Language, https://go.dev/src/net/http/serve_test.go 29. File handling and manipulation in Go - Reintech, https://reintech.io/blog/file-handling-manipulation-in-go-tutorial 30. From unique to cleanups and weak: new low-level tools for efficiency, https://go.dev/blog/cleanups-and-weak 31. Transparent HTTP response compression for Bun.serve() - GitHub, https://github.com/rhuanbarreto/bun-serve-compress 32. Node2Shell: Node.js Brotli RCE and the Fix - Aliyan Faisal, https://aliyanfaisal.com/blog/node2shell-nodejs-brotli-rce-and-the-fix 33. Analysing Web Application Performance & Accessibility with Google, https://www.clearpeaks.com/analysing-web-application-performance-accessibility-with-google-lighthouse/ 34. Lighthouse 1 | PDF | Hypertext - Scribd, https://www.scribd.com/document/1046335769/Lighthouse-1 35. 0.7 s 4.6 s, https://www.torresina.progedil.it/documents/torresina_lighthouse-report.pdf 36. Hydration - Angular, https://angular.dev/guide/hydration 37. Angular Hydration : How it works - Medium, https://medium.com/@piyalidas.it/angular-hydration-how-it-works-4c7dcc5063fb 38. Angular 22.x < 22.0.1 Multiple Vulnerabilities | Tenable®, https://www.tenable.com/plugins/was/115597 39. CVE-2026-54267 - CVE Details, Severity, and Analysis | Strobes VI, https://vi.strobes.co/cve/CVE-2026-54267 40. Bun Guide: Install, Configure & Deploy the Fast JS Runtime, https://www.deployhq.com/guides/bun 41. Audit and Fix Lighthouse Performance Issues in Batches - Spark, https://spark.entire.vc/skills/ag-pagespeed-enhancer 42. Lighthouse performance scoring - Chrome for Developers, https://developer.chrome.com/docs/lighthouse/performance/performance-scoring 43. Google Lighthouse Score Explained: How Scoring Works, https://apogeewatcher.com/blog/how-lighthouse-performance-scores-recorded-calculated 44. Angular CLI SSR Hydration: Debug Mismatches, Ship Less JavaScript, https://www.opendart.com/makaledetayen_angular-cli-ssr-hydration-debug-mismatches-ship-less-javascript-271-1327.aspx 45. How is the Lighthouse Performance Score Calculated?, https://speedexporter.com/learn/lighthouse-score
