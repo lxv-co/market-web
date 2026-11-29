@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-29 — AGENTS.md Rewrite (Compact, Verified, Reconciled)
+
+### Changed
+- **`AGENTS.md`**: Rewrote the autonomous-agent operations manual as a compact, verified instruction file. Confirmed against code/config (not prose): single-package **Angular v21 zoneless SSR + Hono v4 + LibSQL/Turso + Go 1.22 edge + Bun** app; **Bun** toolchain (`bun.lock`, `bunfig.toml`, no `package-lock.json`; `bun run`/`bunx`/`bun test`; `npm`/`npx` not guaranteed); verification order `typecheck → lint → bun test tests (15/4) → bunx ng test --watch=false (9/2) → build → build:edge`; `edge/` Go `go test -race`/`vet`/`make`; entrypoints (`src/main.ts`, `src/main.server.ts`, `src/server.ts`, `app.config*`, `app.routes*`, `src/server/*`); verified conventions (kebab-case; no `zone.js`/`provideZoneChangeDetection`; signals + no `mutate`; `OnPush` 16/16; native `@if/@for/@switch`; Reactive Forms only; no `@angular/animations`; no Lucide; `app-tabler-icon`; **Comfortaa + Lexend**; Roman Glassmorphism; `@angular/material` installed-but-unused); backend (Hono; parameterized LibSQL; `_schema_version`; `contact_inquiries`/`inquiry_audit_log`/`locales`/`localized_content`; 20/min IP rate limit; 32 KiB; honeypot; HMAC-SHA256 `X-Webhook-Signature` + SSRF allowlist; `ADMIN_API_TOKEN`; `/api/*`); env (`assertValidEnvironment`, `APP_ENV`, prod requirements); compliance (PIPEDA/CASL/Competition Act; truthful marketing + "Substantiate before publishing"; IP non-publication); keep `CHANGELOG`/`TODO` updates + `best-practices.md`.
+- **Corrected stale claims**: removed non-existent `compile_applet`/`lint_applet`; removed `/app/applet` + `/src` workspace-path assumptions; **"Lexend Deca" → "Lexend"** (actual loaded font); `npx`/`npm` → `bunx`/`bun run`; clarified `npm`-vs-Bun conflict (`angular.json` `cli.packageManager=npm`, repo prose/CI vs committed `bun.lock`); noted CI `npm ci` vs no committed `package-lock.json`; FIPS flag read but not full FIPS check; GitHub Actions (not GitLab).
+- **Noted current state**: `bun test tests`, `bunx ng test --watch=false`, `bun run typecheck`, `bun run lint`, `bun run build`, `bun run build:edge` pass; **`edge/` Go `go test ./...`/`make build` currently FAILS** — `internal/cache/lrfu.go:77: declared and not used: entry`. (Not fixed here; doc-only change.)
+
 ## 2026-11-29 — Developer Guide, Autonomous Agent Governance, Best Practices & Defense Environment Audit
 
 ### Added & Updated

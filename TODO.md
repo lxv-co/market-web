@@ -24,6 +24,7 @@
 - [x] **ENV-002**: Strict runtime environment validator (`src/server/env-validator.ts`), FIPS-140-2 compliance, zero plain-text secrets, and 4-tier segregation
 - [x] **EDGE-ARCH-001**: Edge tier architectural integration blueprint connecting Go gateway (`edge/`) to Hono API and Angular SSR
 - [x] **DOCS-002**: Master Developer Guide (`DEVELOPER_GUIDE.md`), Engineering Best Practices (`best-practices.md`), and Autonomous Agent Operations Manual (`AGENTS.md`)
+- [x] **DOCS-003**: Rewrote `AGENTS.md` as a compact, code-verified agent guide; corrected stale claims (`compile_applet`/`lint_applet`, `/app/applet`, "Lexend Deca"→Lexend, `npx`/`npm`→Bun, npm-vs-Bun, FIPS, GitLab→GitHub); flagged `edge/` Go build break (`internal/cache/lrfu.go:77`). (best-practices.md/DEVELOPER_GUIDE.md stale bits noted, not yet edited.)
 - [x] **BRAND-001**: Integrated corporate mark Λ Ξ V and Defense | Energy | Compute pillars for LXV Inc. across navigation, footers, schema.org, and i18n copy
 - [x] **BRAND-002**: Created standalone `LxvBrand` component (`src/app/components/lxv-brand.ts`) using the Comfortaa font (`font-heading`) and integrated it into the top navigation bar.
 - [ ] **EDGE-DEPLOY-001**: Multi-container edge orchestration harness combining Go Edge gateway (`:8080`) and Node/Hono SSR backend (`:4000`)
