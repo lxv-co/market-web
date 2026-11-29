@@ -1,6 +1,16 @@
 # Changelog
 
-## 2026-11-27 — Top-Nav Focus Refinement, Multi-View Route Orchestration & Bilingual Competence Pass
+## 2026-11-29 — Developer Guide, Autonomous Agent Governance, Best Practices & Defense Environment Audit
+
+### Added & Updated
+- **Developer Guide (`DEVELOPER_GUIDE.md`)**: Comprehensive production-grade engineering manual covering system architecture (Angular v21 Zoneless, Hono SSR, Turso/LibSQL, Go 1.22+ Edge), Ancient Roman Glassmorphism tokens, Comfortaa + Lexend typography hierarchy, Tabler icons, environment management, backend API contracts, and Canadian regulatory compliance (PIPEDA, CASL, Competition Act, IP protection).
+- **Engineering Best Practices (`best-practices.md`)**: Codified non-negotiable architectural standards including strict kebab-case file naming, flat domain-sorted hierarchy, single-responsibility modules, reactive forms only (zero NgModel/FormsModule), no legacy animations modules, and parameterized LibSQL queries.
+- **Autonomous Agent Operations Manual (`AGENTS.md`)**: Established autonomous agent protocols, pre-modification and post-modification checklists, mandatory `CHANGELOG.md` and `TODO.md` updates, quality gate verifications, and concise communication guidelines.
+- **Defense-Grade Environment Audit & Validation (`src/server/env-validator.ts`, `/.env.example`, `tests/env-validator.test.ts`)**: Built strict runtime environment validator enforcing FIPS-140-2 compliance flags, 4-tier environment segregation (`development`, `staging`, `production`, `air-gapped-defense`), HTTPS enforcement, minimum secret entropy (32-char HMAC secret, 24-char admin token), and automated startup assertions in `src/server.ts`.
+- **Edge Tier Integration Architecture**: Formulated complete request and data flow topology connecting Go edge components (`edge/cmd/server/main.go`, `edge/internal/router/radix.go`, `edge/internal/cache/lrfu.go`, `edge/internal/slab/splicer.go`) to Angular SSR and Hono API.
+- **Company Name & Corporate Mark (`LXV Inc. · Λ Ξ V`)**: Integrated the corporate mark **Λ Ξ V** and brand pillars **Defense | Energy | Compute** across top navigation, mobile navigation drawer, footer, schema.org organization metadata, and i18n copy, formally defining LXV Inc. as an Alberta-based deep-technology, critical minerals, and autonomous infrastructure enterprise operating under the corporate mark Λ Ξ V.
+- **Dedicated LxvBrand Component (`src/app/components/lxv-brand.ts`)**: Created standalone `LxvBrand` component rendering the corporate mark **Λ Ξ V** using the Comfortaa font (`font-heading`), integrated directly into the top navigation bar to replace text-based titles.
+
 
 ### Added & Updated
 - **Focused Top Navigation (`src/app/components/top-nav.ts`)**: Refined all 5 primary navigation links (`Deployments`, `Solutions`, `Governance`, `FAQ`, `Briefings`) with active route/fragment hairline underline indicators, `aria-current` tracking, `focus-visible` outlines, smooth anchor scrolling, and mirrored mobile drawer routing.

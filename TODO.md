@@ -20,4 +20,11 @@
 - [x] **DOCS-001**: Production `README.md`, updated `.env.example`, and fixed full-stack CI + Lighthouse workflow (`.github/workflows/lighthouse.yml`)
 - [x] **LANDING-001**: IP-safe Canadian clean-infrastructure positioning, buyer-track hero routing, NDA data-room & CASL-compliant briefing UX, and `en-CA`/`fr-CA` compliance notices
 - [x] **NAV-001 / VIEW-001**: Focused top-nav active route/fragment indicators, dedicated executive view framing across `/l/architecture`, `/l/benchmarks`, `/l/lead-studio`, `/legal/:slug`, `/sitemap`, and full `fr-CA` localization
-
+- [x] **ENV-001**: Comprehensive environmental audit & `.env.example` manifest reconciliation across runtime, AI fallbacks, LibSQL, and webhooks
+- [x] **ENV-002**: Strict runtime environment validator (`src/server/env-validator.ts`), FIPS-140-2 compliance, zero plain-text secrets, and 4-tier segregation
+- [x] **EDGE-ARCH-001**: Edge tier architectural integration blueprint connecting Go gateway (`edge/`) to Hono API and Angular SSR
+- [x] **DOCS-002**: Master Developer Guide (`DEVELOPER_GUIDE.md`), Engineering Best Practices (`best-practices.md`), and Autonomous Agent Operations Manual (`AGENTS.md`)
+- [x] **BRAND-001**: Integrated corporate mark Λ Ξ V and Defense | Energy | Compute pillars for LXV Inc. across navigation, footers, schema.org, and i18n copy
+- [x] **BRAND-002**: Created standalone `LxvBrand` component (`src/app/components/lxv-brand.ts`) using the Comfortaa font (`font-heading`) and integrated it into the top navigation bar.
+- [ ] **EDGE-DEPLOY-001**: Multi-container edge orchestration harness combining Go Edge gateway (`:8080`) and Node/Hono SSR backend (`:4000`)
+- [ ] **TELEMETRY-002**: Distributed OpenTelemetry tracing spans bridging Go Edge request IDs into Hono SSR `Server-Timing` headers

@@ -4,7 +4,12 @@ Enterprise-grade **Zoneless Angular v21 SSR + Hono + Turso/LibSQL + Go 1.22+ Edg
 
 ---
 
+> 📖 **Developer Documentation**: See [`DEVELOPER_GUIDE.md`](./DEVELOPER_GUIDE.md) for the complete engineering manual, [`best-practices.md`](./best-practices.md) for coding standards, [`AGENTS.md`](./AGENTS.md) for agent operating guidelines, and [`CHANGELOG.md`](./CHANGELOG.md) for release history.
+
+---
+
 ## 1. Architecture Overview
+
 
 | Layer | Technology | Responsibility |
 | :--- | :--- | :--- |

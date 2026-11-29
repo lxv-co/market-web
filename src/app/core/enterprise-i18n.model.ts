@@ -143,6 +143,8 @@ export interface CookieConsentCopy {
 
 export interface OrganizationProfile {
   brandName: string;
+  brandMark: string;
+  brandPillars: string;
   legalName: string;
   tagline: string;
   email: string;

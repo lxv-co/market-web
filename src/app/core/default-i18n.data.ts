@@ -24,12 +24,12 @@ export function normalizeLocale(value: string | null | undefined): SupportedLoca
 export const EN_BUNDLE: EnterpriseLocaleBundle = {
   locale: SUPPORTED_LOCALES[0],
   seo: {
-    metaTitle: 'Sovereign Infrastructure | Alberta Baseload Power, Compute & Critical Minerals',
+    metaTitle: 'LXV Inc. (Λ Ξ V) | Defense · Energy · Compute | Alberta Deep Technology',
     metaDescription:
-      'Closed-loop geothermal and thermal-recovery infrastructure on repurposed Alberta industrial sites—supporting Canadian AI compute, critical minerals, and regional renewal.',
-    ogSiteName: 'Sovereign Infrastructure',
+      'LXV Inc. (Λ Ξ V | Defense | Energy | Compute) is an Alberta-based deep-technology, critical minerals, and autonomous infrastructure enterprise operating under the corporate mark Λ Ξ V.',
+    ogSiteName: 'LXV Inc. (Λ Ξ V)',
     imageAlt: 'Obsidian glass monoliths and modular sovereign compute hardware infrastructure',
-    professionalServiceType: 'Clean Baseload Energy, Sovereign Compute & Critical-Mineral Infrastructure',
+    professionalServiceType: 'Deep Technology, Critical Minerals & Autonomous Infrastructure',
     areaServed: 'Alberta & Canada',
   },
   nav: {
@@ -42,11 +42,11 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
     skipToContent: 'Skip to main content',
   },
   hero: {
-    eyebrow: 'Alberta Clean Infrastructure · Baseload Power · Sovereign Compute',
-    headlineLead: 'Turn Dormant Energy Infrastructure Into',
-    headlineAccent: 'Sovereign Power, Compute & Critical Minerals',
+    eyebrow: 'Λ Ξ V · Defense | Energy | Compute · Alberta Sovereign Infrastructure',
+    headlineLead: 'Alberta Deep Technology, Critical Minerals &',
+    headlineAccent: 'Autonomous Infrastructure (Λ Ξ V)',
     subheadline:
-      'Alberta faces multi-year grid interconnection queues alongside thousands of inactive energy sites. We engineer closed-loop geothermal and thermal-recovery hubs on repurposed industrial corridors—co-locating clean baseload electricity, Canadian-hosted AI compute, and low-carbon mineral processing without drawing down local aquifers.',
+      'LXV Inc. (Λ Ξ V | Defense | Energy | Compute) is an Alberta-based deep-technology, critical minerals, and autonomous infrastructure enterprise operating under the corporate mark Λ Ξ V. We engineer closed-loop geothermal and thermal-recovery hubs on repurposed industrial corridors—co-locating clean baseload electricity, Canadian-hosted AI compute, and low-carbon mineral processing.',
     primaryCta: 'Request Executive Briefing',
     secondaryCta: 'Explore Partnership Models',
     assetCaptionTitle: 'Co-Located Clean Infrastructure · Mutual NDA Data Room',
@@ -284,7 +284,7 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
       sections: [
         {
           heading: '1. Accountability & Purpose Limitation',
-          body: 'Sovereign Clean Infrastructure Inc. collects business contact details (name, work email, organization, role, partnership track, and project notes) solely to respond to executive briefing requests and evaluate mutual NDA eligibility. Inquiries are handled under oversight of our Privacy Officer at privacy@lxv.app.',
+          body: 'LXV Inc. (operating under the corporate mark Λ Ξ V) collects business contact details (name, work email, organization, role, partnership track, and project notes) solely to respond to executive briefing requests and evaluate mutual NDA eligibility. Inquiries are handled under oversight of our Privacy Officer at privacy@lxv.app.',
         },
         {
           heading: '2. Safeguards & Cross-Border Transparency',
@@ -314,7 +314,7 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
         },
         {
           heading: '3. Intellectual Property & Mutual NDA Gate',
-          body: 'All site trademarks, copy, and public diagrams remain the property of Sovereign Clean Infrastructure Inc. Detailed geological data, engineering tolerances, and proprietary control logic are disclosed solely under executed mutual NDA.',
+          body: 'All site trademarks, copy, and public diagrams remain the property of LXV Inc. (operating under the corporate mark Λ Ξ V). Detailed geological data, engineering tolerances, and proprietary control logic are disclosed solely under executed mutual NDA.',
         },
       ],
     },
@@ -374,10 +374,12 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
     },
   },
   organization: {
-    brandName: 'Sovereign Infrastructure',
-    legalName: 'Sovereign Clean Infrastructure Inc.',
+    brandName: 'LXV Inc.',
+    brandMark: 'Λ Ξ V',
+    brandPillars: 'Defense | Energy | Compute',
+    legalName: 'LXV Inc.',
     tagline:
-      'Integrated closed-loop thermal power, Canadian-hosted AI compute, and critical-mineral co-location built on repurposed Alberta industrial corridors.',
+      'LXV Inc. (Λ Ξ V | Defense | Energy | Compute) is an Alberta-based deep-technology, critical minerals, and autonomous infrastructure enterprise operating under the corporate mark Λ Ξ V.',
     email: 'briefings@lxv.app',
     phone: '+1-403-555-0148',
     streetAddress: 'Suite 1400, 333 7 Avenue SW',
@@ -386,7 +388,7 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
     country: 'CA',
     openingHours: 'Mo-Fr 08:00-17:00 MST',
     copyrightNotice:
-      '© 2026 Sovereign Clean Infrastructure Inc. Informational only — not an offer of securities.',
+      '© 2026 LXV Inc. (Λ Ξ V). Informational only — not an offer of securities.',
   },
 };
 
@@ -394,12 +396,12 @@ export const FR_BUNDLE: EnterpriseLocaleBundle = {
   ...EN_BUNDLE,
   locale: SUPPORTED_LOCALES[3],
   seo: {
-    metaTitle: 'Sovereign Infrastructure | Énergie de base, Calcul IA souverain et Minéraux critiques en Alberta',
+    metaTitle: 'LXV Inc. (Λ Ξ V) | Défense · Énergie · Calcul | Haute technologie en Alberta',
     metaDescription:
-      'Pôles géothermiques en boucle fermée sur des sites industriels réhabilités en Alberta : électricité propre, calcul IA hébergé au Canada et valorisation des minéraux critiques.',
-    ogSiteName: 'Sovereign Infrastructure',
+      'LXV Inc. (Λ Ξ V | Défense | Énergie | Calcul) est une entreprise albertaine de technologies de pointe, minéraux critiques et infrastructures autonomes opérant sous la marque d’entreprise Λ Ξ V.',
+    ogSiteName: 'LXV Inc. (Λ Ξ V)',
     imageAlt: 'Monolithes de verre fumé et modules d’infrastructure souveraine',
-    professionalServiceType: 'Énergie propre de base, Calcul souverain et Minéraux critiques',
+    professionalServiceType: 'Haute technologie, Minéraux critiques et Infrastructure autonome',
     areaServed: 'Alberta et Canada',
   },
   nav: {
@@ -642,9 +644,9 @@ export const FR_BUNDLE: EnterpriseLocaleBundle = {
   organization: {
     ...EN_BUNDLE.organization,
     tagline:
-      'Énergie thermique en boucle fermée, calcul IA hébergé au Canada et minéraux critiques sur des corridors industriels réhabilités en Alberta.',
+      'LXV Inc. (Λ Ξ V | Défense | Énergie | Calcul) est une entreprise albertaine de technologies de pointe, de minéraux critiques et d’infrastructures autonomes opérant sous la marque d’entreprise Λ Ξ V.',
     copyrightNotice:
-      '© 2026 Sovereign Clean Infrastructure Inc. À titre informatif uniquement — ne constitue pas une offre de titres.',
+      '© 2026 LXV Inc. (Λ Ξ V). À titre informatif uniquement — ne constitue pas une offre de titres.',
   },
 };
 
@@ -652,12 +654,12 @@ export const DE_BUNDLE: EnterpriseLocaleBundle = {
   ...EN_BUNDLE,
   locale: SUPPORTED_LOCALES[1],
   seo: {
-    metaTitle: 'Sovereign Infrastructure | Grundlaststrom, Souveräne KI & Kritische Rohstoffe in Alberta',
+    metaTitle: 'LXV Inc. (Λ Ξ V) | Verteidigung · Energie · Computing | Deep-Tech in Alberta',
     metaDescription:
-      'Geschlossene geothermische und thermische Verbundstandorte auf revitalisierten Industrieflächen in Alberta für Grundlaststrom, kanadische KI-Rechenleistung und Mineralgewinnung.',
-    ogSiteName: 'Sovereign Infrastructure',
+      'LXV Inc. (Λ Ξ V | Defense | Energy | Compute) ist ein in Alberta ansässiges Deep-Tech-, kritische Rohstoffe- und autonomes Infrastrukturunternehmen unter der Unternehmensmarke Λ Ξ V.',
+    ogSiteName: 'LXV Inc. (Λ Ξ V)',
     imageAlt: 'Modulare souveräne Infrastrukturmodule in dunklem Architekturglas',
-    professionalServiceType: 'Saubere Grundlastenergie, Souveränes Computing & Kritische Rohstoffe',
+    professionalServiceType: 'Deep Technology, Kritische Rohstoffe & Autonome Infrastruktur',
     areaServed: 'Alberta & Kanada',
   },
   nav: {
@@ -737,8 +739,10 @@ export const DE_BUNDLE: EnterpriseLocaleBundle = {
   },
   organization: {
     ...EN_BUNDLE.organization,
+    tagline:
+      'LXV Inc. (Λ Ξ V | Defense | Energy | Compute) ist ein in Alberta ansässiges Deep-Tech-, kritische Rohstoffe- und autonomes Infrastrukturunternehmen unter der Unternehmensmarke Λ Ξ V.',
     copyrightNotice:
-      '© 2026 Sovereign Clean Infrastructure Inc. Nur zu Informationszwecken – kein Wertpapierangebot.',
+      '© 2026 LXV Inc. (Λ Ξ V). Nur zu Informationszwecken – kein Wertpapierangebot.',
   },
 };
 
@@ -746,12 +750,12 @@ export const ES_BUNDLE: EnterpriseLocaleBundle = {
   ...EN_BUNDLE,
   locale: SUPPORTED_LOCALES[2],
   seo: {
-    metaTitle: 'Sovereign Infrastructure | Energía Base, Cómputo Soberano y Minerales Críticos en Alberta',
+    metaTitle: 'LXV Inc. (Λ Ξ V) | Defensa · Energía · Cómputo | Tecnología profunda en Alberta',
     metaDescription:
-      'Centros geotérmicos de circuito cerrado y recuperación térmica en emplazamientos industriales rehabilitados de Alberta para energía limpia, IA en Canadá y minerales críticos.',
-    ogSiteName: 'Sovereign Infrastructure',
+      'LXV Inc. (Λ Ξ V | Defensa | Energía | Cómputo) es una empresa de Alberta de tecnología profunda, minerales críticos e infraestructura autónoma que opera bajo la marca corporativa Λ Ξ V.',
+    ogSiteName: 'LXV Inc. (Λ Ξ V)',
     imageAlt: 'Módulos de infraestructura soberana y cristal arquitectónico oscuro',
-    professionalServiceType: 'Energía Limpia Base, Cómputo Soberano y Minerales Críticos',
+    professionalServiceType: 'Tecnología profunda, Minerales críticos e Infraestructura autónoma',
     areaServed: 'Alberta y Canadá',
   },
   nav: {
@@ -831,8 +835,10 @@ export const ES_BUNDLE: EnterpriseLocaleBundle = {
   },
   organization: {
     ...EN_BUNDLE.organization,
+    tagline:
+      'LXV Inc. (Λ Ξ V | Defensa | Energía | Cómputo) es una empresa de Alberta de tecnología profunda, minerales críticos e infraestructura autónoma que opera bajo la marca corporativa Λ Ξ V.',
     copyrightNotice:
-      '© 2026 Sovereign Clean Infrastructure Inc. Solo informativo — no constituye oferta de valores.',
+      '© 2026 LXV Inc. (Λ Ξ V). Solo informativo — no constituye oferta de valores.',
   },
 };
 

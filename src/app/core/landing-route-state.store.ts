@@ -38,30 +38,30 @@ export interface RouteSeoMeta {
 const ROUTE_META_MAP: Record<LandingRoutePath, RouteSeoMeta> = {
   '/': {
     path: '/',
-    title: 'Sovereign Infrastructure | Alberta Baseload Power, Compute & Critical Minerals',
+    title: 'LXV Inc. (Λ Ξ V) | Defense · Energy · Compute',
     description:
-      'Closed-loop geothermal and thermal-recovery hubs on repurposed Alberta industrial sites—supporting Canadian AI compute and critical minerals.',
+      'LXV Inc. (Λ Ξ V | Defense | Energy | Compute) is an Alberta-based deep-technology, critical minerals, and autonomous infrastructure enterprise operating under the corporate mark Λ Ξ V.',
     sectionAnchor: null,
   },
   '/l/architecture': {
     path: '/l/architecture',
-    title: 'Deployment Models | Sovereign Infrastructure',
+    title: 'Deployment Models | LXV Inc. (Λ Ξ V)',
     description:
-      'Explore modular sovereign compute nodes and integrated commercial mineral hubs built on repurposed Alberta industrial corridors.',
+      'Explore modular sovereign compute nodes and autonomous infrastructure hubs engineered by LXV Inc. under the corporate mark Λ Ξ V.',
     sectionAnchor: 'features',
   },
   '/l/benchmarks': {
     path: '/l/benchmarks',
-    title: 'Governance & Pilot Validation | Sovereign Infrastructure',
+    title: 'Governance & Pilot Validation | LXV Inc. (Λ Ξ V)',
     description:
-      'Phased 180-day multi-site pilot validation, Alberta regulatory alignment, and mutual-NDA technical diligence.',
+      'Phased 180-day multi-site pilot validation, Alberta regulatory alignment, and mutual-NDA technical diligence by LXV Inc.',
     sectionAnchor: 'proof',
   },
   '/l/lead-studio': {
     path: '/l/lead-studio',
-    title: 'Executive Briefing & NDA Data Room | Sovereign Infrastructure',
+    title: 'Executive Briefing & NDA Data Room | LXV Inc. (Λ Ξ V)',
     description:
-      'Request an executive infrastructure briefing by partnership track or request mutual NDA access.',
+      'Request an executive deep-technology infrastructure briefing with LXV Inc. (Λ Ξ V | Defense | Energy | Compute).',
     sectionAnchor: 'agent-studio',
   },
 };

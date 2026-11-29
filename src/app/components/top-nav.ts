@@ -4,12 +4,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { LocaleStore } from '../core/locale.store';
+import { LxvBrand } from './lxv-brand';
 import { TablerIcon } from './tabler-icon';
 
 @Component({
   selector: 'app-top-nav',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TablerIcon, RouterLink],
+  imports: [TablerIcon, RouterLink, LxvBrand],
   template: `
     <a
       href="#main-content"
@@ -20,13 +21,14 @@ import { TablerIcon } from './tabler-icon';
 
     <header class="sticky top-0 z-50 roman-glass border-b border-white/10 px-6 py-3.5">
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-8">
-        <!-- Zone 1: Single clean wordmark -->
+        <!-- Zone 1: LXVBrandComponent -->
         <a
           routerLink="/"
           (click)="clearFragment()"
-          class="font-heading text-lg font-bold tracking-tight text-[#F5FFFA] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3EB991] rounded"
+          class="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3EB991] rounded"
+          aria-label="LXV Inc. Home"
         >
-          {{ localeStore.bundle().organization.brandName }}
+          <app-lxv-brand />
         </a>
 
         <!-- Zone 2: 5 concise single-line text links -->
@@ -121,6 +123,10 @@ import { TablerIcon } from './tabler-icon';
           aria-label="Mobile navigation"
           class="md:hidden mt-3 pt-3 border-t border-white/10 flex flex-col gap-1.5 text-sm text-[#CFD2DC]"
         >
+          <div class="px-2 py-1.5 flex items-center justify-between text-xs border-b border-white/5 mb-1 font-mono">
+            <span class="text-[#3EB991] font-bold tracking-widest text-base font-heading">Λ Ξ V</span>
+            <span class="text-[11px] uppercase tracking-wider text-[#CFD2DC]">Defense · Energy · Compute</span>
+          </div>
           <a
             routerLink="/l/architecture"
             (click)="mobileOpen.set(false); clearFragment()"

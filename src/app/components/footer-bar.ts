@@ -14,8 +14,14 @@ type InfoDialog = 'cors' | 'privacy' | null;
     <footer id="protocols" class="border-t border-white/10 py-14 px-6 roman-glass relative z-10">
       <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10">
         <div class="space-y-4 md:col-span-5">
-          <div class="font-heading text-lg font-bold text-[#F5FFFA]">
-            {{ localeStore.bundle().organization.brandName }}
+          <div class="space-y-1">
+            <div class="font-heading text-xl font-bold text-[#F5FFFA] flex items-center gap-2.5">
+              <span class="tracking-widest text-[#3EB991] font-bold">Λ Ξ V</span>
+              <span class="text-sm font-normal text-[#CFD2DC] border-l border-white/10 pl-2.5">{{ localeStore.bundle().organization.legalName }}</span>
+            </div>
+            <div class="text-xs text-[#20B2AA] font-mono tracking-widest uppercase">
+              Defense | Energy | Compute
+            </div>
           </div>
           <p class="text-sm text-[#8C94A8] max-w-sm font-light leading-relaxed">
             {{ localeStore.bundle().organization.tagline }}

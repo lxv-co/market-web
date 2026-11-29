@@ -208,7 +208,7 @@ export function createEnterpriseHonoApp(): Hono<{ Variables: TimingVariables }> 
 
       if (path === '/' || path === '/l/architecture') {
         const imgUrl = `${origin}/src/assets/images/hero_sovereign_architecture_1795349681508.jpg`;
-        const imgTitle = escapeXml('Sovereign Infrastructure & Modular Compute Node');
+        const imgTitle = escapeXml('LXV Inc. (Λ Ξ V) Autonomous Infrastructure & Compute Node');
         lines.push('    <image:image>');
         lines.push(`      <image:loc>${escapeXml(imgUrl)}</image:loc>`);
         lines.push(`      <image:title>${imgTitle}</image:title>`);

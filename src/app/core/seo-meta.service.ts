@@ -92,7 +92,7 @@ export class SeoMetaService {
       return {
         title: `HTML Sitemap | ${bundle.organization.brandName}`,
         description:
-          'Complete directory of Sovereign Infrastructure sections, Canadian legal & privacy notices, and machine-readable sitemaps.',
+          'Complete directory of LXV Inc. (Λ Ξ V | Defense | Energy | Compute) sections, Canadian legal & privacy notices, and machine-readable sitemaps.',
         canonicalPath: '/sitemap',
         breadcrumbName: 'Sitemap',
       };
