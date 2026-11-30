@@ -1,4 +1,7 @@
 import { Routes } from '@angular/router';
+import { guideResolver } from './core/seo-page.resolver';
+import { vsResolver } from './core/seo-page.resolver';
+import { alternativesResolver } from './core/seo-page.resolver';
 
 export const routes: Routes = [
   {
@@ -20,6 +23,30 @@ export const routes: Routes = [
     path: 'sitemap',
     loadComponent: () =>
       import('./pages/sitemap-page').then((m) => m.SitemapPage),
+  },
+  {
+    path: 'guides/:slug',
+    loadComponent: () =>
+      import('./pages/guides-page').then((m) => m.GuidesPage),
+    resolve: {
+      page: guideResolver,
+    },
+  },
+  {
+    path: 'vs/:competitor',
+    loadComponent: () =>
+      import('./pages/competitor-comparison-page').then((m) => m.CompetitorComparisonPage),
+    resolve: {
+      page: vsResolver,
+    },
+  },
+  {
+    path: 'alternatives/:competitor',
+    loadComponent: () =>
+      import('./pages/competitor-alternatives-page').then((m) => m.CompetitorAlternativesPage),
+    resolve: {
+      alternatives: alternativesResolver,
+    },
   },
   {
     path: '**',

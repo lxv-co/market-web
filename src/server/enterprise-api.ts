@@ -17,6 +17,7 @@ import {
 import {
   checkLibsqlHealth,
   getInquiryMetrics,
+  getLibsqlClient,
   getLocalizedBundle,
   listAvailableLocales,
   listContactInquiries,
@@ -24,6 +25,20 @@ import {
   updateContactInquiryStatus,
   type InquiryStatus,
 } from './libsql-i18n';
+import { registerSeoPagesRoutes } from './seo-pages-api';
+import type { SeoPagesDatabase } from './seo-pages-migration';
+import {
+  isPublishedAlternatives,
+  isPublishedCompetitor,
+  isPublishedProgrammatic,
+  type AuthoredSection,
+  type CompetitorPage,
+  type Faq,
+  type ProgrammaticPage,
+  type SeoFact,
+  type SeoSource,
+  type SeoStatus,
+} from './seo-pages';
 
 const SITEMAP_PATHS = [
   '/',
@@ -37,6 +52,188 @@ const SITEMAP_PATHS = [
   '/legal/accessibility',
   '/sitemap',
 ];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// sitemap entries (existing static pages + published SEO pages from LibSQL)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * One sitemap `<url>`. `emitLangAlternates` default `true`; `false` → no
+ * `?lang=` sitemap URLs + no per-locale hreflang. `translatedLocales`
+ * `undefined` → every {@link SUPPORTED_LOCALES} when emitting; otherwise only
+ * listed locales (body actually translated). `x-default` → English canonical
+ * always. **Untranslated English-only SEO pages** (`/vs/*`, `/guides/*`,
+ * `/alternatives/*`) use `emitLangAlternates:false`.
+ */
+export interface SitemapEntry {
+  /** Clean path; no query string. */
+  path: string;
+  emitLangAlternates?: boolean;
+  translatedLocales?: string[];
+  /** ISO timestamp; `lastmod` date (`YYYY-MM-DD`); falls back to today. */
+  updatedAt?: string;
+}
+
+/** Raw LibSQL row. */
+type SitemapDbRow = Record<string, unknown>;
+
+function sqlText(value: unknown): string {
+  return typeof value === 'string' ? value : '';
+}
+
+function sqlInt(value: unknown): number {
+  if (typeof value === 'number' && Number.isFinite(value)) return Math.max(0, Math.floor(value));
+  if (typeof value === 'string' && value.trim() !== '') {
+    const n = Number(value);
+    if (Number.isFinite(n)) return Math.max(0, Math.floor(n));
+  }
+  return 0;
+}
+
+function sqlJson<T>(value: unknown, fallback: T): T {
+  if (typeof value !== 'string' || value.trim() === '') return fallback;
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function sqlStatus(value: unknown): SeoStatus {
+  return value === 'published' ? 'published' : 'draft';
+}
+
+function sitemapRowToProgrammatic(row: SitemapDbRow): ProgrammaticPage {
+  const page: ProgrammaticPage = {
+    id: sqlText(row['id']),
+    slug: sqlText(row['slug']),
+    title: sqlText(row['title']),
+    category: sqlText(row['category']),
+    keyword: sqlText(row['keyword']),
+    authoredSections: sqlJson<AuthoredSection[]>(row['authored_sections_json'], []),
+    status: sqlStatus(row['status']),
+    wordCount: sqlInt(row['word_count']),
+    createdAt: sqlText(row['created_at']),
+    updatedAt: sqlText(row['updated_at']),
+  };
+  const audience = row['audience'];
+  if (typeof audience === 'string' && audience !== '') page.audience = audience;
+  const faqs = sqlJson<Faq[] | undefined>(row['faqs_json'], undefined);
+  if (Array.isArray(faqs)) page.faqs = faqs;
+  const sources = sqlJson<SeoSource[] | undefined>(row['sources_json'], undefined);
+  if (Array.isArray(sources)) page.sources = sources;
+  const meta = sqlJson<Record<string, unknown> | undefined>(row['meta_json'], undefined);
+  if (meta !== null && typeof meta === 'object' && !Array.isArray(meta)) page.meta = meta;
+  return page;
+}
+
+function sitemapRowToCompetitor(row: SitemapDbRow): CompetitorPage {
+  const page: CompetitorPage = {
+    id: sqlText(row['id']),
+    slug: sqlText(row['slug']),
+    competitorName: sqlText(row['competitor_name']),
+    domain: sqlText(row['domain']),
+    category: sqlText(row['category']),
+    summary: sqlText(row['summary']),
+    authoredSections: sqlJson<AuthoredSection[]>(row['authored_sections_json'], []),
+    facts: sqlJson<SeoFact[]>(row['facts_json'], []),
+    status: sqlStatus(row['status']),
+    wordCount: sqlInt(row['word_count']),
+    createdAt: sqlText(row['created_at']),
+    updatedAt: sqlText(row['updated_at']),
+  };
+  const faqs = sqlJson<Faq[] | undefined>(row['faqs_json'], undefined);
+  if (Array.isArray(faqs)) page.faqs = faqs;
+  const sources = sqlJson<SeoSource[] | undefined>(row['sources_json'], undefined);
+  if (Array.isArray(sources)) page.sources = sources;
+  return page;
+}
+
+async function listSitemapProgrammaticPages(db: SeoPagesDatabase): Promise<ProgrammaticPage[]> {
+  try {
+    const result = await db.execute({ sql: 'SELECT * FROM programmatic_pages', args: [] });
+    return result.rows.map((row) => sitemapRowToProgrammatic(row as SitemapDbRow));
+  } catch {
+    return []; // table missing / DB unavailable → no SEO pages in sitemap
+  }
+}
+
+async function listSitemapCompetitorPages(db: SeoPagesDatabase): Promise<CompetitorPage[]> {
+  try {
+    const result = await db.execute({ sql: 'SELECT * FROM competitor_pages', args: [] });
+    return result.rows.map((row) => sitemapRowToCompetitor(row as SitemapDbRow));
+  } catch {
+    return []; // table missing / DB unavailable → no SEO pages in sitemap
+  }
+}
+
+/**
+ * Published SEO pages → `/guides/:slug`, `/vs/:slug`, `/alternatives/:anchor`.
+ * Recomputes the Task-2 publishing gate (`isPublished*`); **no drafts**.
+ * **Untranslated English-only**: `emitLangAlternates:false` + `x-default`.
+ */
+async function listPublishedSeoSitemapEntries(db: SeoPagesDatabase): Promise<SitemapEntry[]> {
+  const entries: SitemapEntry[] = [];
+
+  const guides = await listSitemapProgrammaticPages(db);
+  for (const page of guides) {
+    if (page.slug === '' || !isPublishedProgrammatic(page)) continue; // no drafts / gate-failing
+    entries.push({
+      path: `/guides/${page.slug}`,
+      emitLangAlternates: false,
+      translatedLocales: ['en'],
+      updatedAt: page.updatedAt,
+    });
+  }
+
+  const competitors = await listSitemapCompetitorPages(db);
+  const publishedCompetitors = competitors.filter((c) => c.slug !== '' && isPublishedCompetitor(c));
+
+  for (const page of publishedCompetitors) {
+    entries.push({
+      path: `/vs/${page.slug}`,
+      emitLangAlternates: false,
+      translatedLocales: ['en'],
+      updatedAt: page.updatedAt,
+    });
+  }
+
+  // `/alternatives/:anchor` 1-v-many roundups; anchor must itself be published; no drafts.
+  const seenAnchors = new Set<string>();
+  for (const anchor of publishedCompetitors) {
+    const key = anchor.slug.toLowerCase();
+    if (seenAnchors.has(key)) continue;
+    const category = anchor.category.trim();
+    const members = publishedCompetitors.filter((m) => m.category.trim() === category);
+    if (!isPublishedAlternatives(members)) continue; // no single-/vs emission
+    seenAnchors.add(key);
+    entries.push({
+      path: `/alternatives/${anchor.slug}`,
+      emitLangAlternates: false,
+      translatedLocales: ['en'],
+      updatedAt: anchor.updatedAt,
+    });
+  }
+
+  return entries;
+}
+
+/** Static `SITEMAP_PATHS` + published LibSQL SEO pages. */
+async function resolveSitemapEntries(db: SeoPagesDatabase): Promise<SitemapEntry[]> {
+  const staticEntries: SitemapEntry[] = SITEMAP_PATHS.map((path) => ({ path }));
+  const seoEntries = await listPublishedSeoSitemapEntries(db);
+  return [...staticEntries, ...seoEntries];
+}
+
+/** Locale translated? `undefined` translatedLocales → all; match code/bcp47/hreflang. */
+function sitemapLocaleTranslated(
+  translatedLocales: string[] | undefined,
+  locale: { code: string; bcp47: string; hreflang: string },
+): boolean {
+  if (translatedLocales === undefined) return true;
+  const keys = [locale.code, locale.bcp47, locale.hreflang].map((s) => s.toLowerCase());
+  return translatedLocales.some((t) => keys.includes(t.trim().toLowerCase()));
+}
 
 function escapeXml(raw: string): string {
   return raw
@@ -70,7 +267,7 @@ function resolvePublicOrigin(c: Context): string {
   return `${proto}://${hostHeader}`;
 }
 
-const adminBearerAuthMiddleware = createMiddleware<{ Variables: TimingVariables }>(
+export const adminBearerAuthMiddleware = createMiddleware<{ Variables: TimingVariables }>(
   async (c, next) => {
     const expected = process.env['ADMIN_API_TOKEN']?.trim();
     if (!expected) {
@@ -113,7 +310,15 @@ const apiObservabilityMiddleware = createMiddleware<{ Variables: TimingVariables
   },
 );
 
-export function createEnterpriseHonoApp(): Hono<{ Variables: TimingVariables }> {
+/** Optional construction overrides (e.g. inject a LibSQL client for SEO pages). */
+export interface CreateEnterpriseHonoAppOptions {
+  /** LibSQL client backing `/api/seo/*` + `/api/admin/seo/*`; default `getLibsqlClient`. */
+  seoPagesDb?: SeoPagesDatabase;
+}
+
+export function createEnterpriseHonoApp(
+  options: CreateEnterpriseHonoAppOptions = {},
+): Hono<{ Variables: TimingVariables }> {
   const app = new Hono<{ Variables: TimingVariables }>();
 
   app.use('*', timing({ totalDescription: 'Total Edge Response' }));
@@ -133,6 +338,9 @@ export function createEnterpriseHonoApp(): Hono<{ Variables: TimingVariables }> 
     timeout(15_000, () => new HTTPException(504, { message: 'API request timeout exceeded.' })),
     apiObservabilityMiddleware,
   );
+
+  // LibSQL provider for SEO pages + sitemap (`options.seoPagesDb` override for tests).
+  const seoPagesDbProvider = (): SeoPagesDatabase => options.seoPagesDb ?? getLibsqlClient();
 
   app.use('/robots.txt', etag({ weak: true }));
   app.use('/sitemap.xml', etag({ weak: true }));
@@ -182,28 +390,41 @@ export function createEnterpriseHonoApp(): Hono<{ Variables: TimingVariables }> 
     return c.body(body);
   });
 
-  app.get('/sitemap.xml', (c) => {
+  app.get('/sitemap.xml', async (c) => {
     const origin = resolvePublicOrigin(c);
     const lastMod = new Date().toISOString().slice(0, 10);
+    const entries = await resolveSitemapEntries(seoPagesDbProvider());
     const lines: string[] = [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
     ];
 
-    for (const path of SITEMAP_PATHS) {
+    for (const entry of entries) {
+      const path = entry.path;
       const loc = `${origin}${path}`;
       const priority = path === '/' ? '1.0' : path.startsWith('/l/') ? '0.9' : '0.6';
+      const entryLastMod =
+        typeof entry.updatedAt === 'string' && entry.updatedAt.length >= 10
+          ? entry.updatedAt.slice(0, 10)
+          : lastMod;
       lines.push('  <url>');
       lines.push(`    <loc>${escapeXml(loc)}</loc>`);
-      lines.push(`    <lastmod>${lastMod}</lastmod>`);
+      lines.push(`    <lastmod>${escapeXml(entryLastMod)}</lastmod>`);
       lines.push('    <changefreq>weekly</changefreq>');
       lines.push(`    <priority>${priority}</priority>`);
-      for (const locale of SUPPORTED_LOCALES) {
-        const href = `${origin}${path}${path.includes('?') ? '&' : '?'}lang=${locale.code}`;
-        lines.push(
-          `    <xhtml:link rel="alternate" hreflang="${escapeXml(locale.hreflang)}" href="${escapeXml(href)}" />`,
-        );
+      // Untranslated English-only SEO pages: no `?lang=` sitemap URLs + no per-locale hreflang;
+      // per-locale hreflang ONLY when body actually translated; `x-default` → English canonical.
+      const emitLangAlternates = entry.emitLangAlternates !== false;
+      if (emitLangAlternates) {
+        for (const locale of SUPPORTED_LOCALES) {
+          if (!sitemapLocaleTranslated(entry.translatedLocales, locale)) continue;
+          const href = `${loc}${loc.includes('?') ? '&' : '?'}lang=${locale.code}`;
+          lines.push(
+            `    <xhtml:link rel="alternate" hreflang="${escapeXml(locale.hreflang)}" href="${escapeXml(href)}" />`,
+          );
+        }
       }
+      // `x-default` → English canonical (clean, no query)
       lines.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(loc)}" />`);
 
       if (path === '/' || path === '/l/architecture') {
@@ -224,9 +445,11 @@ export function createEnterpriseHonoApp(): Hono<{ Variables: TimingVariables }> 
     return c.body(lines.join('\n'));
   });
 
-  app.get('/sitemap.txt', (c) => {
+  app.get('/sitemap.txt', async (c) => {
     const origin = resolvePublicOrigin(c);
-    const urls = SITEMAP_PATHS.map((path) => `${origin}${path}`);
+    const entries = await resolveSitemapEntries(seoPagesDbProvider());
+    // one clean URL per line; no `?lang=`; `x-default`→English canonical equivalent
+    const urls = entries.map((entry) => `${origin}${entry.path}`);
     c.header('Content-Type', 'text/plain; charset=utf-8');
     c.header('Cache-Control', 'public, max-age=600');
     return c.body(urls.join('\n'));
@@ -287,6 +510,10 @@ export function createEnterpriseHonoApp(): Hono<{ Variables: TimingVariables }> 
   app.route('/', createLeadHonoRoutes());
 
   app.use('/api/admin/*', adminBearerAuthMiddleware);
+
+  // SEO pages: public `/api/seo/*` (published + recomputed gate) +
+  // admin-only `/api/admin/seo/*` draft preview (reused adminBearerAuthMiddleware).
+  registerSeoPagesRoutes(app, adminBearerAuthMiddleware, seoPagesDbProvider);
 
   app.get('/api/admin/metrics', async (c) => {
     const rawLimit = Number(c.req.query('auditLimit') ?? 20);

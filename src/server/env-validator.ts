@@ -14,6 +14,8 @@ export interface EnterpriseConfig {
   geminiApiKey: string;
   openaiApiKey?: string;
   anthropicApiKey?: string;
+  openserpBaseUrl: string;
+  openserpApiKey?: string;
   libsqlUrl: string;
   libsqlAuthToken?: string;
   tursoDatabaseUrl?: string;
@@ -75,6 +77,10 @@ export function validateEnvironment(env: Record<string, string | undefined> = pr
 
   const openaiApiKey = env['OPENAI_API_KEY']?.trim();
   const anthropicApiKey = env['ANTHROPIC_API_KEY']?.trim();
+
+  // OpenSERP (server-only; API key never logged or returned to clients)
+  const openserpBaseUrl = (env['OPENSERP_BASE_URL']?.trim() || 'http://127.0.0.1:7000').replace(/\/+$/, '');
+  const openserpApiKey = env['OPENSERP_API_KEY']?.trim() || undefined;
 
   // Database configuration
   const libsqlUrl = env['LIBSQL_URL']?.trim() || env['TURSO_DATABASE_URL']?.trim() || 'file:./data/enterprise-i18n.db';
@@ -139,6 +145,8 @@ export function validateEnvironment(env: Record<string, string | undefined> = pr
     geminiApiKey,
     openaiApiKey,
     anthropicApiKey,
+    openserpBaseUrl,
+    openserpApiKey,
     libsqlUrl,
     libsqlAuthToken,
     tursoDatabaseUrl: env['TURSO_DATABASE_URL']?.trim(),

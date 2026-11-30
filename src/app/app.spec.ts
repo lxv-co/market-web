@@ -214,4 +214,97 @@ describe('Enterprise SSR App, SEO/JSON-LD, Consent & LeadCapture (Zoneless)', ()
     consent.rejectOptional();
     expect(consent.preferences().analytics).toBe(false);
   });
+
+  // ── Task 7: canonical/hreflang for untranslated English-only SEO pages ──────
+
+  it('TEST-007: ?lang=fr → clean English canonical; no ?lang=/de/es/fr hreflang for untranslated pages; x-default', () => {
+    const seo = TestBed.inject(SeoMetaService);
+    const head = document.head;
+
+    for (const path of [
+      '/vs/competitor-a?lang=fr',
+      '/guides/angular-ssr-marketing?lang=fr',
+      '/alternatives/competitor-a?lang=fr',
+    ]) {
+      seo.updateForPath(path);
+
+      const canonical = head.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? '';
+      // canonical strips query (`normalizeUrlPath` splits `?`); clean English canonical
+      expect(canonical.endsWith(path.split('?')[0])).toBe(true);
+      expect(canonical).not.toContain('lang=');
+      expect(canonical).not.toContain('lang=fr');
+
+      const alternates = Array.from(head.querySelectorAll('link[rel="alternate"][hreflang]'));
+      // no `?lang=` hreflangs at all for untranslated English-only pages
+      expect(alternates.some((a) => (a.getAttribute('href') ?? '').includes('lang='))).toBe(false);
+      // no `de`/`es`/`fr` hreflang
+      expect(alternates.some((a) => /^(de|es|fr)/i.test(a.getAttribute('hreflang') ?? ''))).toBe(false);
+      // `x-default` → English canonical
+      const xDefault = alternates.find((a) => a.getAttribute('hreflang') === 'x-default');
+      expect(xDefault).toBeTruthy();
+      expect(xDefault?.getAttribute('href')).toBe(canonical);
+    }
+  });
+
+  it('TEST-008: emitLangAlternates!==false + locale translated gate `SUPPORTED_LOCALES` ?lang= hreflang; x-default always', () => {
+    const seo = TestBed.inject(SeoMetaService);
+    const head = document.head;
+
+    // `translatedLocales` filters per-locale hreflang; untranslated locales skipped
+    vi.spyOn(seo, 'resolveRouteSeo').mockReturnValue({
+      title: 't',
+      description: 'd',
+      canonicalPath: '/vs/competitor-a',
+      breadcrumbName: 'b',
+      emitLangAlternates: true,
+      translatedLocales: ['en', 'fr'],
+    });
+    seo.updateForPath('/vs/competitor-a?lang=fr');
+
+    const hreflangs = () =>
+      Array.from(head.querySelectorAll('link[rel="alternate"][hreflang]')).map((a) => a.getAttribute('hreflang'));
+    const langHrefs = () =>
+      Array.from(head.querySelectorAll('link[rel="alternate"][hreflang]'))
+        .map((a) => a.getAttribute('href') ?? '')
+        .filter((h) => h.includes('lang='));
+
+    expect(hreflangs()).toContain('x-default');
+    expect(hreflangs()).toContain('en-CA');
+    expect(hreflangs()).toContain('fr-CA');
+    expect(hreflangs()).not.toContain('de-DE');
+    expect(hreflangs()).not.toContain('es-ES');
+    expect(langHrefs().every((h) => /lang=(en|fr)$/.test(h))).toBe(true);
+
+    // `emitLangAlternates:false` → no `?lang=` alternates; `x-default` kept
+    vi.spyOn(seo, 'resolveRouteSeo').mockReturnValue({
+      title: 't',
+      description: 'd',
+      canonicalPath: '/vs/competitor-a',
+      breadcrumbName: 'b',
+      emitLangAlternates: false,
+    });
+    seo.updateForPath('/vs/competitor-a');
+
+    expect(langHrefs().length).toBe(0);
+    expect(hreflangs()).not.toContain('de-DE');
+    expect(hreflangs()).not.toContain('fr-CA');
+    expect(hreflangs()).not.toContain('es-ES');
+    expect(hreflangs()).toContain('x-default');
+  });
+
+  it('TEST-009: existing translated pages keep SUPPORTED_LOCALES ?lang= hreflang + x-default', () => {
+    const seo = TestBed.inject(SeoMetaService);
+    const head = document.head;
+
+    seo.updateForPath('/l/architecture');
+
+    const hreflangs = Array.from(head.querySelectorAll('link[rel="alternate"][hreflang]')).map((a) =>
+      a.getAttribute('hreflang'),
+    );
+    expect(hreflangs).toContain('en-CA');
+    expect(hreflangs).toContain('de-DE');
+    expect(hreflangs).toContain('es-ES');
+    expect(hreflangs).toContain('fr-CA');
+    expect(hreflangs).toContain('x-default');
+  });
 });

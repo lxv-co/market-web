@@ -1,0 +1,87 @@
+[
+  {
+    "id": "kw-draft-lxv-angular-ssr",
+    "slug": "lxv-angular-ssr-marketing",
+    "title": "LXV Inc. Λ Ξ V Angular SSR marketing site (DRAFT)",
+    "category": "market-web",
+    "keyword": "LXV Λ Ξ V Angular SSR marketing site",
+    "audience": "Engineering and marketing teams evaluating LXV Inc. Λ Ξ V",
+    "authoredSections": [
+      {
+        "heading": "DRAFT placeholder — not a verified claim",
+        "body": "DRAFT PLACEHOLDER. This authored section is scaffolding for LXV Inc. Λ Ξ V market-web. No factual claims are verified; substantiate every statement with sources before any human review. Not proprietary IP."
+      },
+      {
+        "heading": "DRAFT placeholder — verify before use",
+        "body": "DRAFT PLACEHOLDER. Authored prose only; no scraped content; no unverified marketing superlatives; no proprietary wellsite, thermodynamic, chemical, or dispatch data. Clearly draft; not rendered."
+      }
+    ],
+    "uniqueData": {},
+    "faqs": [],
+    "sources": [],
+    "meta": {
+      "draft": true,
+      "substantiated": false
+    },
+    "status": "draft",
+    "substantiated": false,
+    "wordCount": 0,
+    "word_count": 0,
+    "createdAt": "2026-11-30T00:00:00.000Z",
+    "updatedAt": "2026-11-30T00:00:00.000Z"
+  },
+  {
+    "id": "kw-draft-programmatic-seo-lxv",
+    "slug": "programmatic-seo-for-lxv-angular-ssr",
+    "title": "Programmatic SEO draft scaffolding for LXV Inc. Λ Ξ V (DRAFT)",
+    "category": "programmatic-seo",
+    "keyword": "programmatic SEO for Angular SSR market-web",
+    "audience": "LXV Inc. Λ Ξ V marketing and engineering teams",
+    "authoredSections": [
+      {
+        "heading": "DRAFT placeholder — not a verified claim",
+        "body": "DRAFT PLACEHOLDER. Authored scaffolding for programmatic pages on the LXV Inc. Λ Ξ V market-web domain. No factual claims; no unverified facts; no proprietary IP; clearly draft."
+      }
+    ],
+    "uniqueData": {},
+    "faqs": [],
+    "sources": [],
+    "meta": {
+      "draft": true,
+      "substantiated": false
+    },
+    "status": "draft",
+    "substantiated": false,
+    "wordCount": 0,
+    "word_count": 0,
+    "createdAt": "2026-11-30T00:00:00.000Z",
+    "updatedAt": "2026-11-30T00:00:00.000Z"
+  },
+  {
+    "id": "kw-draft-libsql-lead-capture-lxv",
+    "slug": "libsql-lead-capture-for-lxv-angular-ssr",
+    "title": "LibSQL lead capture draft scaffolding for LXV Inc. Λ Ξ V (DRAFT)",
+    "category": "market-web",
+    "keyword": "LibSQL lead capture Angular SSR",
+    "audience": "LXV Inc. Λ Ξ V engineering teams",
+    "authoredSections": [
+      {
+        "heading": "DRAFT placeholder — not a verified claim",
+        "body": "DRAFT PLACEHOLDER. Authored scaffolding about LibSQL on LXV Inc. Λ Ξ V market-web. No factual claims; no unverified facts; no secrets; no proprietary IP; clearly draft."
+      }
+    ],
+    "uniqueData": {},
+    "faqs": [],
+    "sources": [],
+    "meta": {
+      "draft": true,
+      "substantiated": false
+    },
+    "status": "draft",
+    "substantiated": false,
+    "wordCount": 0,
+    "word_count": 0,
+    "createdAt": "2026-11-30T00:00:00.000Z",
+    "updatedAt": "2026-11-30T00:00:00.000Z"
+  }
+]

@@ -11,6 +11,7 @@ import type {
   LocaleDescriptor,
   SupportedLocale,
 } from '../app/core/enterprise-i18n.model';
+import { migrateSeoPages } from './seo-pages-migration';
 
 export type InquiryStatus = 'new' | 'reviewed' | 'scheduled' | 'archived';
 
@@ -91,7 +92,7 @@ export interface LibsqlHealthStatus {
   latencyMs: number;
 }
 
-const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 let clientInstance: Client | null = null;
 let clientMode: LibsqlHealthStatus['mode'] = 'local-file';
@@ -261,6 +262,9 @@ export async function ensureLibsqlSchema(): Promise<void> {
     `);
 
     await migrateContactInquiriesColumns(db);
+
+    // SEO pages schema + `_schema_version` → 3 (idempotent; draft-only tables)
+    await migrateSeoPages(db);
 
     await db.execute(`
       CREATE TABLE IF NOT EXISTS inquiry_audit_log (

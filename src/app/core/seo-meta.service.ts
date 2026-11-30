@@ -5,14 +5,45 @@ import { Meta, Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { SUPPORTED_LOCALES } from './default-i18n.data';
-import type { LegalDocSlug } from './enterprise-i18n.model';
+import type { LegalDocSlug, LocaleDescriptor } from './enterprise-i18n.model';
 import { LocaleStore } from './locale.store';
+
+/** Untranslated English-only SEO pages: `/vs/*`, `/guides/*`, `/alternatives/*`. */
+function isEnglishOnlySeoPage(cleanPath: string): boolean {
+  return (
+    cleanPath.startsWith('/vs/') ||
+    cleanPath.startsWith('/guides/') ||
+    cleanPath.startsWith('/alternatives/')
+  );
+}
+
+/** Locale translated? `undefined` translatedLocales → all; match `code`/`bcp47`/`hreflang`. */
+function isLocaleTranslated(translatedLocales: string[] | undefined, loc: LocaleDescriptor): boolean {
+  if (translatedLocales === undefined) return true;
+  const keys = [loc.code, loc.bcp47, loc.hreflang].map((s) => s.toLowerCase());
+  return translatedLocales.some((t) => keys.includes(t.trim().toLowerCase()));
+}
 
 export interface RouteSeoOverride {
   title: string;
   description: string;
   canonicalPath: string;
   breadcrumbName: string;
+  /**
+   * Emit per-locale `?lang=` `hreflang` alternates (+ `x-default`).
+   * Default `true`. `false` → no `?lang=` hreflangs; canonical → clean English
+   * URL; `x-default` → English canonical. **Untranslated English-only pages**
+   * (e.g. `/vs/*`, `/guides/*`, `/alternatives/*`) set `false`.
+   */
+  emitLangAlternates?: boolean;
+  /**
+   * Locales the body is actually translated into. `undefined` → every
+   * {@link SUPPORTED_LOCALES}; otherwise only listed locales get per-locale
+   * `?lang=` hreflang (matched on `code`/`bcp47`/`hreflang`). Per-locale
+   * hreflang emitted ONLY when `emitLangAlternates!==false` **and** locale
+   * translated.
+   */
+  translatedLocales?: string[];
 }
 
 @Injectable({
@@ -86,6 +117,18 @@ export class SeoMetaService {
         description: bundle.contact.subheading,
         canonicalPath: '/l/lead-studio',
         breadcrumbName: bundle.nav.contact,
+      };
+    }
+    // Untranslated English-only SEO pages: canonical → clean English URL;
+    // NO `?lang=` hreflangs; NO `de`/`es`/`fr`; `x-default` → English canonical.
+    if (isEnglishOnlySeoPage(clean)) {
+      return {
+        title: bundle.seo.metaTitle,
+        description: bundle.seo.metaDescription,
+        canonicalPath: clean,
+        breadcrumbName: bundle.organization.brandName,
+        emitLangAlternates: false,
+        translatedLocales: ['en'],
       };
     }
     if (clean === '/sitemap') {
@@ -168,9 +211,19 @@ export class SeoMetaService {
     this.metaSvc.updateTag({ name: 'twitter:image:alt', content: bundle.seo.imageAlt });
 
     this.upsertHeadLink('canonical', null, canonicalUrl);
-    for (const loc of SUPPORTED_LOCALES) {
-      const altUrl = `${canonicalUrl}${canonicalUrl.includes('?') ? '&' : '?'}lang=${loc.code}`;
-      this.upsertHeadLink('alternate', loc.hreflang, altUrl);
+
+    // `?lang=fr` etc → canonical already clean (`normalizeUrlPath` strips query).
+    // Per-locale `?lang=` hreflang ONLY when `emitLangAlternates!==false` AND locale translated;
+    // `x-default` → clean English canonical always.
+    const emitLangAlternates = seo.emitLangAlternates !== false;
+    const translatedLocales = seo.translatedLocales;
+    this.clearManagedLangAlternates();
+    if (emitLangAlternates) {
+      for (const loc of SUPPORTED_LOCALES) {
+        if (!isLocaleTranslated(translatedLocales, loc)) continue;
+        const altUrl = `${canonicalUrl}${canonicalUrl.includes('?') ? '&' : '?'}lang=${loc.code}`;
+        this.upsertHeadLink('alternate', loc.hreflang, altUrl);
+      }
     }
     this.upsertHeadLink('alternate', 'x-default', canonicalUrl);
   }
@@ -178,6 +231,18 @@ export class SeoMetaService {
   private normalizeUrlPath(raw: string): string {
     const clean = raw.split('?')[0]?.split('#')[0]?.replace(/\/+$/, '') || '/';
     return clean || '/';
+  }
+
+  /** Remove previously-emitted managed `hreflang` alternates before re-emitting (no stale `de`/`es`/`fr`). */
+  private clearManagedLangAlternates(): void {
+    const head = this.doc?.head;
+    if (!head) return;
+    const managed = new Set<string>([...SUPPORTED_LOCALES.map((l) => l.hreflang), 'x-default']);
+    const nodes = head.querySelectorAll('link[rel="alternate"][hreflang]');
+    nodes.forEach((node) => {
+      const hreflang = node.getAttribute('hreflang');
+      if (hreflang !== null && managed.has(hreflang)) node.remove();
+    });
   }
 
   private upsertHeadLink(rel: string, hreflang: string | null, href: string): void {

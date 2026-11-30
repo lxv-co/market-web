@@ -1,0 +1,50 @@
+[
+  {
+    "id": "comp-draft-example-competitor",
+    "slug": "example-competitor",
+    "competitorName": "Example Competitor (DRAFT placeholder)",
+    "domain": "example.com",
+    "category": "market-web",
+    "summary": "DRAFT PLACEHOLDER. No verified competitor facts; not a real unverified competitor comparison; not proprietary IP; clearly draft.",
+    "authoredSections": [
+      {
+        "heading": "DRAFT placeholder — not a verified claim",
+        "body": "DRAFT PLACEHOLDER. Authored comparison scaffolding for LXV Inc. Λ Ξ V market-web. No verified facts; no self-serving sourcing; no unverified marketing superlatives; no proprietary IP; clearly draft."
+      }
+    ],
+    "facts": [],
+    "comparison": {},
+    "faqs": [],
+    "sources": [],
+    "status": "draft",
+    "substantiated": false,
+    "wordCount": 0,
+    "word_count": 0,
+    "createdAt": "2026-11-30T00:00:00.000Z",
+    "updatedAt": "2026-11-30T00:00:00.000Z"
+  },
+  {
+    "id": "comp-draft-example-angular-marketing",
+    "slug": "example-angular-marketing-site",
+    "competitorName": "Example Angular Marketing Site (DRAFT placeholder)",
+    "domain": "example.com",
+    "category": "market-web",
+    "summary": "DRAFT PLACEHOLDER. No verified facts; no real unverified claims; not proprietary IP; clearly draft.",
+    "authoredSections": [
+      {
+        "heading": "DRAFT placeholder — not a verified claim",
+        "body": "DRAFT PLACEHOLDER. Authored scaffolding; no verified competitor facts; no own-fact verification; no proprietary IP; clearly draft."
+      }
+    ],
+    "facts": [],
+    "comparison": {},
+    "faqs": [],
+    "sources": [],
+    "status": "draft",
+    "substantiated": false,
+    "wordCount": 0,
+    "word_count": 0,
+    "createdAt": "2026-11-30T00:00:00.000Z",
+    "updatedAt": "2026-11-30T00:00:00.000Z"
+  }
+]
