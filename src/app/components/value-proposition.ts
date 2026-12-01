@@ -145,7 +145,8 @@ const TAB_VISUAL_MAP: Record<string, TabVisualSpec> = {
             </div>
           </div>
 
-          <figure class="lg:col-span-5 relative min-h-[280px] bg-[#121317] flex flex-col justify-end overflow-hidden">
+          <figure class="lg:col-span-5 relative min-h-[280px] bg-[#121317] flex flex-col justify-end overflow-hidden group">
+            <div class="absolute inset-0 bg-gradient-to-tr from-[#6A0DAD]/15 via-[#20B2AA]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
             @if (!vaultImageFailed()) {
               <img
                 [src]="activeVisual().imageUrl"
@@ -156,11 +157,11 @@ const TAB_VISUAL_MAP: Record<string, TabVisualSpec> = {
                 decoding="async"
                 referrerpolicy="no-referrer"
                 (error)="vaultImageFailed.set(true)"
-                class="w-full h-full object-cover"
+                class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
               />
             } @else {
-              <div class="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-[#121317]">
-                <app-tabler-icon name="building" [size]="36" iconClass="text-[#20B2AA]" />
+              <div class="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-gradient-to-br from-[#121317] via-[#1a1b20] to-[#0d0e12] border border-white/10">
+                <app-tabler-icon name="building" [size]="36" iconClass="text-[#3EB991]" />
                 <span class="text-xs text-[#8C94A8]">{{ localeStore.bundle().valueProps.visualCaption }}</span>
               </div>
             }

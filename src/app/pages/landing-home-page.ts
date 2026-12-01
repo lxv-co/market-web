@@ -85,6 +85,15 @@ const VIEW_HEADER_MAP: Record<Exclude<LandingViewMode, 'home'>, RouteViewHeader>
   },
 };
 
+const VIEW_ROUTE_MAP: Record<LandingViewMode, string> = {
+  home: '/',
+  architecture: '/l/architecture',
+  benchmarks: '/l/benchmarks',
+  'lead-studio': '/l/lead-studio',
+  capabilities: '/capabilities',
+  faq: '/faq',
+};
+
 @Component({
   selector: 'app-landing-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -265,16 +274,7 @@ export class LandingHomePage {
 
   readonly viewMode = computed<LandingViewMode>(() => {
     const s = this.slug();
-    switch (s) {
-      case 'architecture':
-      case 'benchmarks':
-      case 'lead-studio':
-      case 'capabilities':
-      case 'faq':
-        return s;
-      default:
-        return 'home';
-    }
+    return (s && VIEW_ROUTE_MAP[s as LandingViewMode] ? s : 'home') as LandingViewMode;
   });
 
   readonly activeHeader = computed<RouteViewHeader | null>(() => {
@@ -285,8 +285,7 @@ export class LandingHomePage {
   constructor() {
     effect(() => {
       const mode = this.viewMode();
-      const targetPath = mode === 'home' ? '/' : `/${mode === 'capabilities' || mode === 'faq' ? mode : 'l/' + mode}`;
-      this.routeStore.currentPath.set(normalizeLandingPath(targetPath));
+      this.routeStore.currentPath.set(normalizeLandingPath(VIEW_ROUTE_MAP[mode]));
     });
   }
 }

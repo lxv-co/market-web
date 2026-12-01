@@ -52,7 +52,8 @@ import { TablerIcon } from './tabler-icon';
               </div>
             </div>
 
-            <div class="md:col-span-5 relative min-h-[220px] bg-[#121317] flex items-center justify-center overflow-hidden">
+            <div class="md:col-span-5 relative min-h-[220px] bg-[#121317] flex items-center justify-center overflow-hidden group">
+              <div class="absolute inset-0 bg-gradient-to-tr from-[#6A0DAD]/15 via-[#20B2AA]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
               @if (!bentoImageFailed()) {
                 <img
                   src="/src/assets/images/bento_local_inference_1795349680667.jpg"
@@ -62,11 +63,11 @@ import { TablerIcon } from './tabler-icon';
                   loading="lazy"
                   referrerpolicy="no-referrer"
                   (error)="bentoImageFailed.set(true)"
-                  class="w-full h-full object-cover"
+                  class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                 />
               } @else {
-                <div class="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-center bg-[#121317]">
-                  <app-tabler-icon name="cpu" [size]="32" iconClass="text-[#20B2AA]" />
+                <div class="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-gradient-to-br from-[#121317] via-[#1a1b20] to-[#0d0e12] border border-white/10">
+                  <app-tabler-icon name="cpu" [size]="32" iconClass="text-[#3EB991]" />
                   <span class="text-xs text-[#8C94A8]">Thermal Integration Architecture</span>
                 </div>
               }

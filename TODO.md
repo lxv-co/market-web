@@ -44,3 +44,5 @@
 
 - [x] **SEO-PROG-001**: Phase 1 OpenSERP→LibSQL→SSR (`programmatic_pages`+`competitor_pages`, `/vs`,`/guides`,`/alternatives`; draft/published gate; 404; sitemap; JSON-LD; English-only + safe hreflang). Committed 8853392.
 - [x] **LANDING-002**: Multi-view router + visual-first home. Added `/capabilities` and `/faq` routes; all top-nav links `routerLink`-based (no fragment scroll); hero section renders on every view; home = hero → bento → lead capture (less text); `/capabilities` = hero → value prop → lead capture; `/faq` = hero → FAQ → lead capture. Committed 8853392.
+
+- [x] **LANDING-003**: Polish landing page — visual-first home (less text, more images), gradient overlay glows + hover scale on all image containers, better fallback states, clean VIEW_ROUTE_MAP path logic. Committed 5d6bc27.

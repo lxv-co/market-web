@@ -83,8 +83,9 @@ import { TablerIcon } from './tabler-icon';
 
           <!-- Right Visual Focal Asset (LCP Priority) -->
           <div class="lg:col-span-5 flex">
-            <figure class="roman-glass rounded-xl overflow-hidden w-full flex flex-col justify-between">
-              <div class="relative w-full h-64 sm:h-72 lg:h-full min-h-[280px] bg-[#121317] flex items-center justify-center overflow-hidden">
+            <figure class="roman-glass rounded-xl overflow-hidden w-full flex flex-col justify-between group">
+              <div class="relative w-full h-64 sm:h-72 lg:h-full min-h-[280px] bg-[#121317] flex items-center justify-center overflow-hidden group-hover:scale-[1.02] transition-transform duration-500">
+                <div class="absolute inset-0 bg-gradient-to-tr from-[#6A0DAD]/20 via-[#20B2AA]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
                 @if (!heroImageFailed()) {
                   <img
                     ngSrc="/src/assets/images/hero_sovereign_architecture_1795349681508.jpg"
@@ -99,7 +100,7 @@ import { TablerIcon } from './tabler-icon';
                     class="w-full h-full object-cover"
                   />
                 } @else {
-                  <div class="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-gradient-to-br from-[#121317] via-[#1a1b20] to-[#0d0e12]">
+                  <div class="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-gradient-to-br from-[#121317] via-[#1a1b20] to-[#0d0e12] border border-white/10">
                     <app-tabler-icon name="server" [size]="40" iconClass="text-[#3EB991]" />
                     <span class="font-heading text-base font-semibold text-[#F5FFFA]">
                       {{ localeStore.bundle().hero.assetCaptionTitle }}

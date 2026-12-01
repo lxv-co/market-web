@@ -112,6 +112,19 @@
 - `bun test tests` **173 pass / 9 files**; `bunx ng test --watch=false` **59 pass / 6 files**; `bun run typecheck`; `bun run lint`; `bun run build` all green.
 
 
+## 2026-12-01 — Landing Page Polish (Visual-First + Consistent Multi-View)
+
+### Changed
+- **`src/app/pages/landing-home-page.ts`**: Replaced convoluted ternary path logic with clean `VIEW_ROUTE_MAP` constant; `viewMode` now maps slugs to views safely; hero section renders on every landing view (home, architecture, benchmarks, lead-studio, capabilities, faq); home is visual-first (hero → bento → lead capture).
+- **`src/app/components/hero-section.ts`**: Added gradient overlay glow on image container hover; image scales on group-hover; fallback state gets border + gradient background.
+- **`src/app/components/bento-grid.ts`**: Marquee image container gets gradient overlay glow + hover scale; fallback state gets border + gradient + padding.
+- **`src/app/components/value-proposition.ts`**: Tab image figure gets gradient overlay glow + hover scale; fallback state gets border + gradient + padding.
+- **`src/app/components/top-nav.ts`**: All nav links route-based (no fragment scrolling); consistent active-state styling across desktop and mobile drawer.
+
+### Verification
+- `bun test tests` **173 pass / 9 files**; `bunx ng test --watch=false` **59 pass / 6 files**; `bun run typecheck`; `bun run lint`; `bun run build` all green.
+
+
 ## 2026-11-29 — OpenSERP Programmatic SEO + Competitor-Alternative + GEO Design Spec
 
 ### Added
