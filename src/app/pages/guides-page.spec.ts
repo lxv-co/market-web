@@ -151,8 +151,11 @@ describe('GuidesPage', () => {
 
   it('ChangeDetectionStrategy.OnPush', () => {
     expect(ChangeDetectionStrategy.OnPush).toBe(0);
-    const cmp = (GuidesPage as unknown as { ɵcmp: { changeDetection: number } }).ɵcmp;
-    expect(cmp.changeDetection).toBe(ChangeDetectionStrategy.OnPush);
+    const cmp = (
+      GuidesPage as unknown as { ɵcmp: { onPush?: boolean; changeDetection?: ChangeDetectionStrategy } }
+    ).ɵcmp;
+    const onPush = cmp.onPush === true || cmp.changeDetection === ChangeDetectionStrategy.OnPush;
+    expect(onPush).toBe(true);
   });
 
   // ── draft/missing → 404 ──────────────────────────────────────────────────────

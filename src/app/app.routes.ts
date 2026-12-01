@@ -10,6 +10,16 @@ export const routes: Routes = [
       import('./pages/landing-home-page').then((m) => m.LandingHomePage),
   },
   {
+    path: 'capabilities',
+    loadComponent: () =>
+      import('./pages/landing-home-page').then((m) => m.LandingHomePage),
+  },
+  {
+    path: 'faq',
+    loadComponent: () =>
+      import('./pages/landing-home-page').then((m) => m.LandingHomePage),
+  },
+  {
     path: 'l/:slug',
     loadComponent: () =>
       import('./pages/landing-home-page').then((m) => m.LandingHomePage),

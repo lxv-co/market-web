@@ -9,7 +9,13 @@ import { TestimonialSliderSection } from '../components/testimonial-slider';
 import { ValuePropositionSection } from '../components/value-proposition';
 import { LandingRouteAndStateStore, normalizeLandingPath } from '../core/landing-route-state.store';
 
-type LandingViewMode = 'home' | 'architecture' | 'benchmarks' | 'lead-studio';
+type LandingViewMode =
+  | 'home'
+  | 'architecture'
+  | 'benchmarks'
+  | 'lead-studio'
+  | 'capabilities'
+  | 'faq';
 
 interface RouteViewHeader {
   eyebrow: string;
@@ -56,6 +62,27 @@ const VIEW_HEADER_MAP: Record<Exclude<LandingViewMode, 'home'>, RouteViewHeader>
       'PIPEDA / PIPA & CASL Compliant Intake',
     ],
   },
+  capabilities: {
+    eyebrow: 'Architecture Capabilities',
+    breadcrumb: 'Capabilities',
+    title: 'Four Commercial Tracks',
+    summary:
+      'Clean baseload power, sovereign AI compute, critical-mineral co-location, and municipal site renewal — each on a shared thermal loop with mutual NDA protection.',
+    pillars: [
+      'Clean Baseload Power & Infrastructure Capital',
+      'Sovereign AI Compute & Data Residency',
+      'Critical Minerals & Thermal Co-Location',
+      'Municipal, Landowner & Regulatory Partnerships',
+    ],
+  },
+  faq: {
+    eyebrow: 'Frequently Asked Questions',
+    breadcrumb: 'FAQ',
+    title: 'Diligence & Briefing Questions',
+    summary:
+      'Common questions about pilot timelines, thermal integration, NDA terms, and how to route a briefing to our Calgary leadership team.',
+    pillars: [],
+  },
 };
 
 @Component({
@@ -100,94 +127,100 @@ const VIEW_HEADER_MAP: Record<Exclude<LandingViewMode, 'home'>, RouteViewHeader>
             <h1 class="font-heading text-3xl sm:text-4xl font-bold text-[#F5FFFA] tracking-tight max-w-4xl">
               {{ hdr.title }}
             </h1>
-            <p class="text-sm sm:text-base text-[#CFD2DC] font-light leading-relaxed max-w-[70ch]">
-              {{ hdr.summary }}
-            </p>
-            <div class="pt-3 border-t border-white/10 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#8C94A8]">
-              @for (pillar of hdr.pillars; track pillar; let last = $last) {
-                <span class="text-[#E3E2E7]">{{ pillar }}</span>
-                @if (!last) {
-                  <span aria-hidden="true" class="text-[#3EB991]">·</span>
+            @if (hdr.summary) {
+              <p class="text-sm sm:text-base text-[#CFD2DC] font-light leading-relaxed max-w-[70ch]">
+                {{ hdr.summary }}
+              </p>
+            }
+            @if (hdr.pillars.length) {
+              <div class="pt-3 border-t border-white/10 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#8C94A8]">
+                @for (pillar of hdr.pillars; track pillar; let last = $last) {
+                  <span class="text-[#E3E2E7]">{{ pillar }}</span>
+                  @if (!last) {
+                    <span aria-hidden="true" class="text-[#3EB991]">·</span>
+                  }
                 }
-              }
-            </div>
+              </div>
+            }
           </div>
         </div>
       </section>
     }
 
     @switch (viewMode()) {
-      @case ('architecture') {
-        <app-bento-grid />
-        @defer (hydrate on viewport) {
-          <app-value-proposition />
-        } @placeholder {
-          <section class="py-20 px-6 min-h-[480px]" aria-hidden="true"></section>
-        }
-        @defer (hydrate on viewport) {
-          <app-lead-capture />
-        } @placeholder {
-          <section class="py-20 px-6 min-h-[540px]" aria-hidden="true"></section>
-        }
-        @defer (hydrate on viewport) {
-          <app-testimonial-slider />
-        } @placeholder {
-          <section class="py-20 px-6 min-h-[380px]" aria-hidden="true"></section>
-        }
-        @defer (hydrate on viewport) {
-          <app-faq-section />
-        } @placeholder {
-          <section class="py-20 px-6 min-h-[420px]" aria-hidden="true"></section>
-        }
-      }
+      @case ('home') {
+        <!-- Visual-first home: hero + bento + lead capture, minimal text -->
+        <app-hero-section />
 
-      @case ('benchmarks') {
-        <app-testimonial-slider />
-        @defer (hydrate on viewport) {
-          <app-faq-section />
-        } @placeholder {
-          <section class="py-20 px-6 min-h-[420px]" aria-hidden="true"></section>
-        }
-        @defer (hydrate on viewport) {
-          <app-lead-capture />
-        } @placeholder {
-          <section class="py-20 px-6 min-h-[540px]" aria-hidden="true"></section>
-        }
         @defer (hydrate on viewport) {
           <app-bento-grid />
         } @placeholder {
           <section class="py-20 px-6 min-h-[420px]" aria-hidden="true"></section>
         }
-      }
 
-      @case ('lead-studio') {
-        <app-lead-capture />
         @defer (hydrate on viewport) {
-          <app-faq-section />
+          <app-lead-capture />
         } @placeholder {
-          <section class="py-20 px-6 min-h-[420px]" aria-hidden="true"></section>
-        }
-        @defer (hydrate on viewport) {
-          <app-testimonial-slider />
-        } @placeholder {
-          <section class="py-20 px-6 min-h-[380px]" aria-hidden="true"></section>
+          <section class="py-20 px-6 min-h-[540px]" aria-hidden="true"></section>
         }
       }
 
-      @default {
+      @case ('capabilities') {
         <app-hero-section />
 
         @defer (hydrate on viewport) {
           <app-value-proposition />
         } @placeholder {
-          <section class="py-20 px-6 min-h-[480px]" aria-hidden="true"></section>
+          <section class="py-20 px-6 min-h-[560px]" aria-hidden="true"></section>
         }
+
+        @defer (hydrate on viewport) {
+          <app-lead-capture />
+        } @placeholder {
+          <section class="py-20 px-6 min-h-[540px]" aria-hidden="true"></section>
+        }
+      }
+
+      @case ('faq') {
+        <app-hero-section />
+
+        @defer (hydrate on viewport) {
+          <app-faq-section />
+        } @placeholder {
+          <section class="py-20 px-6 min-h-[420px]" aria-hidden="true"></section>
+        }
+
+        @defer (hydrate on viewport) {
+          <app-lead-capture />
+        } @placeholder {
+          <section class="py-20 px-6 min-h-[540px]" aria-hidden="true"></section>
+        }
+      }
+
+      @case ('architecture') {
+        <app-hero-section />
 
         @defer (hydrate on viewport) {
           <app-bento-grid />
         } @placeholder {
           <section class="py-20 px-6 min-h-[420px]" aria-hidden="true"></section>
         }
+
+        @defer (hydrate on viewport) {
+          <app-value-proposition />
+        } @placeholder {
+          <section class="py-20 px-6 min-h-[560px]" aria-hidden="true"></section>
+        }
+
+        @defer (hydrate on viewport) {
+          <app-lead-capture />
+        } @placeholder {
+          <section class="py-20 px-6 min-h-[540px]" aria-hidden="true"></section>
+        }
+      }
+
+      @case ('benchmarks') {
+        <app-hero-section />
 
         @defer (hydrate on viewport) {
           <app-testimonial-slider />
@@ -205,6 +238,22 @@ const VIEW_HEADER_MAP: Record<Exclude<LandingViewMode, 'home'>, RouteViewHeader>
           <app-lead-capture />
         } @placeholder {
           <section class="py-20 px-6 min-h-[540px]" aria-hidden="true"></section>
+        }
+      }
+
+      @case ('lead-studio') {
+        <app-hero-section />
+
+        @defer (hydrate on viewport) {
+          <app-lead-capture />
+        } @placeholder {
+          <section class="py-20 px-6 min-h-[540px]" aria-hidden="true"></section>
+        }
+
+        @defer (hydrate on viewport) {
+          <app-testimonial-slider />
+        } @placeholder {
+          <section class="py-20 px-6 min-h-[380px]" aria-hidden="true"></section>
         }
       }
     }
@@ -216,10 +265,16 @@ export class LandingHomePage {
 
   readonly viewMode = computed<LandingViewMode>(() => {
     const s = this.slug();
-    if (s === 'architecture' || s === 'benchmarks' || s === 'lead-studio') {
-      return s;
+    switch (s) {
+      case 'architecture':
+      case 'benchmarks':
+      case 'lead-studio':
+      case 'capabilities':
+      case 'faq':
+        return s;
+      default:
+        return 'home';
     }
-    return 'home';
   });
 
   readonly activeHeader = computed<RouteViewHeader | null>(() => {
@@ -230,7 +285,7 @@ export class LandingHomePage {
   constructor() {
     effect(() => {
       const mode = this.viewMode();
-      const targetPath = mode === 'home' ? '/' : `/l/${mode}`;
+      const targetPath = mode === 'home' ? '/' : `/${mode === 'capabilities' || mode === 'faq' ? mode : 'l/' + mode}`;
       this.routeStore.currentPath.set(normalizeLandingPath(targetPath));
     });
   }

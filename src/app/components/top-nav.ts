@@ -31,7 +31,7 @@ import { TablerIcon } from './tabler-icon';
           <app-lxv-brand />
         </a>
 
-        <!-- Zone 2: 5 concise single-line text links -->
+        <!-- Zone 2: Primary navigation — all route-based views -->
         <nav
           aria-label="Primary navigation"
           class="hidden md:flex items-center gap-7 text-sm font-medium text-[#CFD2DC]"
@@ -48,13 +48,13 @@ import { TablerIcon } from './tabler-icon';
             {{ localeStore.bundle().nav.architecture }}
           </a>
           <a
-            href="/#capabilities"
-            (click)="navigateSection('capabilities', $event)"
-            [attr.aria-current]="isFragmentActive('capabilities') ? 'location' : null"
+            routerLink="/capabilities"
+            (click)="clearFragment()"
+            [attr.aria-current]="isPathActive('/capabilities') ? 'page' : null"
             class="relative py-1.5 transition-colors duration-150 whitespace-nowrap shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3EB991] hover:text-[#F5FFFA] after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-[#3EB991] after:origin-left after:transition-transform after:duration-200"
-            [class.text-[#F5FFFA]]="isFragmentActive('capabilities')"
-            [class.after:scale-x-100]="isFragmentActive('capabilities')"
-            [class.after:scale-x-0]="!isFragmentActive('capabilities')"
+            [class.text-[#F5FFFA]]="isPathActive('/capabilities')"
+            [class.after:scale-x-100]="isPathActive('/capabilities')"
+            [class.after:scale-x-0]="!isPathActive('/capabilities')"
           >
             {{ localeStore.bundle().nav.capabilities }}
           </a>
@@ -70,13 +70,13 @@ import { TablerIcon } from './tabler-icon';
             {{ localeStore.bundle().nav.clients }}
           </a>
           <a
-            href="/#faq"
-            (click)="navigateSection('faq', $event)"
-            [attr.aria-current]="isFragmentActive('faq') ? 'location' : null"
+            routerLink="/faq"
+            (click)="clearFragment()"
+            [attr.aria-current]="isPathActive('/faq') ? 'page' : null"
             class="relative py-1.5 transition-colors duration-150 whitespace-nowrap shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3EB991] hover:text-[#F5FFFA] after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-[#3EB991] after:origin-left after:transition-transform after:duration-200"
-            [class.text-[#F5FFFA]]="isFragmentActive('faq')"
-            [class.after:scale-x-100]="isFragmentActive('faq')"
-            [class.after:scale-x-0]="!isFragmentActive('faq')"
+            [class.text-[#F5FFFA]]="isPathActive('/faq')"
+            [class.after:scale-x-100]="isPathActive('/faq')"
+            [class.after:scale-x-0]="!isPathActive('/faq')"
           >
             {{ localeStore.bundle().nav.faq }}
           </a>
@@ -136,10 +136,10 @@ import { TablerIcon } from './tabler-icon';
             {{ localeStore.bundle().nav.architecture }}
           </a>
           <a
-            href="/#capabilities"
-            (click)="navigateSection('capabilities', $event)"
+            routerLink="/capabilities"
+            (click)="mobileOpen.set(false); clearFragment()"
             class="py-2 px-2 rounded-lg hover:bg-white/5 hover:text-[#3EB991] transition-colors"
-            [class.text-[#3EB991]]="isFragmentActive('capabilities')"
+            [class.text-[#3EB991]]="isPathActive('/capabilities')"
           >
             {{ localeStore.bundle().nav.capabilities }}
           </a>
@@ -152,10 +152,10 @@ import { TablerIcon } from './tabler-icon';
             {{ localeStore.bundle().nav.clients }}
           </a>
           <a
-            href="/#faq"
-            (click)="navigateSection('faq', $event)"
+            routerLink="/faq"
+            (click)="mobileOpen.set(false); clearFragment()"
             class="py-2 px-2 rounded-lg hover:bg-white/5 hover:text-[#3EB991] transition-colors"
-            [class.text-[#3EB991]]="isFragmentActive('faq')"
+            [class.text-[#3EB991]]="isPathActive('/faq')"
           >
             {{ localeStore.bundle().nav.faq }}
           </a>
@@ -218,37 +218,8 @@ export class TopNav {
   goToBriefings(event: Event): void {
     event.preventDefault();
     this.mobileOpen.set(false);
-    const onLanding =
-      this.currentPath() === '/' ||
-      this.currentPath().startsWith('/l/');
-    if (onLanding && this.doc.getElementById('agent-studio')) {
-      this.doc.getElementById('agent-studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
-    }
     if (this.router) {
       void this.router.navigate(['/l/lead-studio']);
     }
-  }
-
-  navigateSection(fragment: string, event: Event): void {
-    event.preventDefault();
-    this.mobileOpen.set(false);
-    this.activeFragment.set(fragment);
-
-    if (this.router) {
-      const alreadyHome = this.currentPath() === '/';
-      void this.router.navigate(['/'], { fragment }).then(() => {
-        if (alreadyHome) {
-          this.doc.getElementById(fragment)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } else {
-          setTimeout(() => {
-            this.doc.getElementById(fragment)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }, 80);
-        }
-      });
-      return;
-    }
-
-    this.doc.getElementById(fragment)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
