@@ -7,6 +7,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import { timeout } from 'hono/timeout';
 import { timing, wrapTime, type TimingVariables } from 'hono/timing';
 import { timingSafeEqual } from 'node:crypto';
+import type { Client } from '@libsql/client';
 import { normalizeLocale, SUPPORTED_LOCALES } from '../app/core/default-i18n.data';
 import {
   createLeadHonoRoutes,
@@ -26,6 +27,7 @@ import {
   type InquiryStatus,
 } from './libsql-i18n';
 import { registerSeoPagesRoutes } from './seo-pages-api';
+import { registerBlogPostsRoutes } from './blog-posts-api';
 import type { SeoPagesDatabase } from './seo-pages-migration';
 import {
   isPublishedAlternatives,
@@ -314,6 +316,9 @@ const apiObservabilityMiddleware = createMiddleware<{ Variables: TimingVariables
 export interface CreateEnterpriseHonoAppOptions {
   /** LibSQL client backing `/api/seo/*` + `/api/admin/seo/*`; default `getLibsqlClient`. */
   seoPagesDb?: SeoPagesDatabase;
+
+  /** LibSQL client backing `/api/blog/*` + `/api/admin/blog/*`; default `getLibsqlClient`. */
+  blogPostsDb?: Client;
 }
 
 export function createEnterpriseHonoApp(
@@ -341,6 +346,9 @@ export function createEnterpriseHonoApp(
 
   // LibSQL provider for SEO pages + sitemap (`options.seoPagesDb` override for tests).
   const seoPagesDbProvider = (): SeoPagesDatabase => options.seoPagesDb ?? getLibsqlClient();
+
+  // LibSQL provider for blog posts (`options.blogPostsDb` override for tests).
+  const blogPagesDbProvider = (): Client => options.blogPostsDb ?? getLibsqlClient();
 
   app.use('/robots.txt', etag({ weak: true }));
   app.use('/sitemap.xml', etag({ weak: true }));
@@ -514,6 +522,10 @@ export function createEnterpriseHonoApp(
   // SEO pages: public `/api/seo/*` (published + recomputed gate) +
   // admin-only `/api/admin/seo/*` draft preview (reused adminBearerAuthMiddleware).
   registerSeoPagesRoutes(app, adminBearerAuthMiddleware, seoPagesDbProvider);
+
+  // Blog posts: public `/api/blog/*` (published + recomputed gate) +
+  // admin-only `/api/admin/blog/*` draft preview (reused adminBearerAuthMiddleware).
+  registerBlogPostsRoutes(app, adminBearerAuthMiddleware, blogPagesDbProvider);
 
   app.get('/api/admin/metrics', async (c) => {
     const rawLimit = Number(c.req.query('auditLimit') ?? 20);

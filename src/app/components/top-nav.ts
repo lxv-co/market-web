@@ -59,6 +59,17 @@ import { TablerIcon } from './tabler-icon';
             {{ localeStore.bundle().nav.capabilities }}
           </a>
           <a
+            routerLink="/blog"
+            (click)="clearFragment()"
+            [attr.aria-current]="isPathActive('/blog') ? 'page' : null"
+            class="relative py-1.5 transition-colors duration-150 whitespace-nowrap shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3EB991] hover:text-[#F5FFFA] after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-[#3EB991] after:origin-left after:transition-transform after:duration-200"
+            [class.text-[#F5FFFA]]="isPathActive('/blog')"
+            [class.after:scale-x-100]="isPathActive('/blog')"
+            [class.after:scale-x-0]="!isPathActive('/blog')"
+          >
+            Editorial Record
+          </a>
+          <a
             routerLink="/l/benchmarks"
             (click)="clearFragment()"
             [attr.aria-current]="isPathActive('/l/benchmarks') ? 'page' : null"
@@ -142,6 +153,14 @@ import { TablerIcon } from './tabler-icon';
             [class.text-[#3EB991]]="isPathActive('/capabilities')"
           >
             {{ localeStore.bundle().nav.capabilities }}
+          </a>
+          <a
+            routerLink="/blog"
+            (click)="mobileOpen.set(false); clearFragment()"
+            class="py-2 px-2 rounded-lg hover:bg-white/5 hover:text-[#3EB991] transition-colors"
+            [class.text-[#3EB991]]="isPathActive('/blog')"
+          >
+            Editorial Record
           </a>
           <a
             routerLink="/l/benchmarks"

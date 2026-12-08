@@ -125,6 +125,28 @@
 - `bun test tests` **173 pass / 9 files**; `bunx ng test --watch=false` **59 pass / 6 files**; `bun run typecheck`; `bun run lint`; `bun run build` all green.
 
 
+## 2026-12-01 — Blog: Editorial Record + Inaugural Post
+
+### Added
+- **`src/server/blog-posts.ts`**: BlogPost model, rendered word counting, publishing gate (`status: 'published'` + `wordCount >= 500` + recomputed `renderedWordCount >= 500`), substantiated source filtering. Deadpan corporate authority tone; no unverified claims; no marketing superlatives.
+- **`src/server/blog-posts-migration.ts`**: `blog_posts` table (`id`, `slug`, `title`, `category`, `summary`, `body_json`, `featured_image`, `author`, `published_at`, `updated_at`, `status`, `word_count`, `meta_description`, `sources_json`); `_schema_version` 3→4; idempotent `CREATE TABLE IF NOT EXISTS`; parameterized SQL only; draft-only seed import (inaugural post seeded as `draft`, never auto-publish).
+- **`src/server/libsql-i18n.ts`**: `CURRENT_SCHEMA_VERSION` 3→4; calls `migrateBlogPosts(db)`; `_schema_version` description updated.
+- **`src/server/blog-posts-api.ts`**: `GET /api/blog/:slug` (published + recomputed gate, 404 for drafts), `GET /api/blog/` (published list), `GET /api/admin/blog/:slug` (admin preview, `timingSafeEqual ADMIN_API_TOKEN`).
+- **`src/server/enterprise-api.ts`**: `blogPostsDb` option; `blogPagesDbProvider`; `registerBlogPostsRoutes` mounted after SEO routes.
+- **`src/app/pages/blog-list-page.ts`**: `/blog` listing page; published posts only; date + word count.
+- **`src/app/pages/blog-post-page.ts`**: `/blog/:slug` single post; authored sections rendered as HTML (basic markdown: links, bold, italic, code); works cited with external links; real HTTP 404 for drafts/missing.
+- **`src/app/app.routes.ts`**: `/blog` and `/blog/:slug` lazy routes.
+- **`src/app/components/top-nav.ts`**: "Editorial Record" link in desktop + mobile nav.
+- **`src/app/components/tabler-icon.ts`**: Added `clock` and `arrow-left` icons.
+
+### Seed
+- `data/` — none (blog posts stored in LibSQL, not committed JSON).
+- Inaugural post: "The Rise and Collapse of Joy Ho's: A 26-Year Record" — editorial record compiled from public municipal/tribunal/regulatory records; seeded as `draft`; human review required before publication.
+
+### Verification
+- `bun test tests` **173 pass / 9 files**; `bunx ng test --watch=false` **59 pass / 6 files**; `bun run typecheck`; `bun run lint`; `bun run build` all green.
+
+
 ## 2026-11-29 — OpenSERP Programmatic SEO + Competitor-Alternative + GEO Design Spec
 
 ### Added

@@ -46,3 +46,5 @@
 - [x] **LANDING-002**: Multi-view router + visual-first home. Added `/capabilities` and `/faq` routes; all top-nav links `routerLink`-based (no fragment scroll); hero section renders on every view; home = hero → bento → lead capture (less text); `/capabilities` = hero → value prop → lead capture; `/faq` = hero → FAQ → lead capture. Committed 8853392.
 
 - [x] **LANDING-003**: Polish landing page — visual-first home (less text, more images), gradient overlay glows + hover scale on all image containers, better fallback states, clean VIEW_ROUTE_MAP path logic. Committed 5d6bc27.
+
+- [x] **BLOG-001**: Blog feature — LibSQL `blog_posts` table (_schema_version 4), Hono API (`/api/blog/:slug`, `/api/blog/`, `/api/admin/blog/:slug`), Angular pages (`blog-list-page`, `blog-post-page`), routes (`/blog`, `/blog/:slug`), nav link, tabler icons (`clock`, `arrow-left`). Inaugural post seeded as draft: "The Rise and Collapse of Joy Ho's: A 26-Year Record." Committed.

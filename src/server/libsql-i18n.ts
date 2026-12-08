@@ -12,6 +12,7 @@ import type {
   SupportedLocale,
 } from '../app/core/enterprise-i18n.model';
 import { migrateSeoPages } from './seo-pages-migration';
+import { migrateBlogPosts } from './blog-posts-migration';
 
 export type InquiryStatus = 'new' | 'reviewed' | 'scheduled' | 'archived';
 
@@ -92,7 +93,7 @@ export interface LibsqlHealthStatus {
   latencyMs: number;
 }
 
-export const CURRENT_SCHEMA_VERSION = 3;
+export const CURRENT_SCHEMA_VERSION = 4;
 
 let clientInstance: Client | null = null;
 let clientMode: LibsqlHealthStatus['mode'] = 'local-file';
@@ -266,6 +267,9 @@ export async function ensureLibsqlSchema(): Promise<void> {
     // SEO pages schema + `_schema_version` → 3 (idempotent; draft-only tables)
     await migrateSeoPages(db);
 
+    // Blog posts schema + `_schema_version` → 4 (idempotent; draft-only tables)
+    await migrateBlogPosts(db);
+
     await db.execute(`
       CREATE TABLE IF NOT EXISTS inquiry_audit_log (
         id TEXT PRIMARY KEY,
@@ -333,7 +337,7 @@ export async function ensureLibsqlSchema(): Promise<void> {
       `,
       args: [
         CURRENT_SCHEMA_VERSION,
-        'Enterprise locales, contact_inquiries, and inquiry_audit_log schema',
+        'Enterprise locales, contact_inquiries, inquiry_audit_log, and blog_posts schema',
         nowIso,
       ],
     });

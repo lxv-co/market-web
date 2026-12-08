@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
 export type TablerIconName =
   | 'alert-triangle'
+  | 'arrow-left'
   | 'arrow-right'
   | 'arrow-up-right'
   | 'bolt'
@@ -11,6 +12,7 @@ export type TablerIconName =
   | 'chevron-down'
   | 'chevron-left'
   | 'chevron-right'
+  | 'clock'
   | 'cloud'
   | 'cookie'
   | 'cpu'
@@ -41,6 +43,7 @@ const TABLER_PATHS: Record<TablerIconName, string[]> = {
     'M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0',
     'M12 16h.01',
   ],
+  'arrow-left': ['M13 18l-6 -6', 'M7 12l6 6', 'M13 6l-6 6'],
   'arrow-right': ['M5 12l14 0', 'M13 18l6 -6', 'M13 6l6 6'],
   'arrow-up-right': ['M17 7l-10 10', 'M8 7l9 0l0 9'],
   bolt: ['M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11'],
@@ -63,6 +66,7 @@ const TABLER_PATHS: Record<TablerIconName, string[]> = {
     'M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16',
   ],
   check: ['M5 12l5 5l10 -10'],
+  clock: ['M12 2a10 10 0 1 0 10 10a10 10 0 0 0 -10 -10', 'M12 6l0 6', 'M12 12l3 3'],
   'chevron-down': ['M6 9l6 6l6 -6'],
   'chevron-left': ['M15 6l-6 6l6 6'],
   'chevron-right': ['M9 6l6 6l-6 6'],
