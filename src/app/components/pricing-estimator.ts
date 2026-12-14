@@ -106,7 +106,7 @@ import { TablerIcon } from './tabler-icon';
             <div class="py-4 flex items-center justify-between gap-4">
               <dt class="text-[#8C94A8]">LXV Base Seat License (All {{ staffCountVal() }} Staff)</dt>
               <dd class="font-mono text-sm font-semibold text-[#3EB991] tabular-nums">
-                \$0 / yr
+                $0 / yr
               </dd>
             </div>
             <div class="py-4 flex items-center justify-between gap-4">

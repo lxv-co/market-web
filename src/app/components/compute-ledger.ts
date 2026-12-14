@@ -9,7 +9,7 @@ import { TablerIcon } from './tabler-icon';
 
 @Component({
   selector: 'app-compute-ledger',
-  changeDetectionStrategy: ChangeDetectionStrategy.OnPush,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, TablerIcon],
   template: `
     <div class="space-y-16">
@@ -71,7 +71,7 @@ import { TablerIcon } from './tabler-icon';
               <div class="py-3.5 flex items-center justify-between gap-4">
                 <dt class="text-[#F5FFFA] font-medium">LXV Bare-Metal Canadian Network Egress</dt>
                 <dd class="font-heading text-xl font-bold text-[#3EB991] tabular-nums">
-                  \$0 CAD / TB
+                  $0 CAD / TB
                 </dd>
               </div>
             </dl>

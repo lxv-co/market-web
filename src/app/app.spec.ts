@@ -308,11 +308,11 @@ describe('Enterprise SSR App, SEO/JSON-LD, Consent & LeadCapture (Zoneless)', ()
   it('TEST-008: verifies interactive anti-cringe calculators (Lock & Fix, Pricing Estimator, Compute Egress, Defense Fleet)', () => {
     const platformFixture = TestBed.createComponent(PlatformPillar);
     platformFixture.detectChanges();
-    expect(platformFixture.componentInstance.quarantined()).toBe(false);
-    platformFixture.componentInstance.activateLockAndFix();
+    expect(platformFixture.componentInstance.state()).toBe('alert');
+    platformFixture.componentInstance.toggleQuarantine();
     platformFixture.detectChanges();
-    expect(platformFixture.componentInstance.quarantined()).toBe(true);
-    expect((platformFixture.nativeElement as HTMLElement).textContent).toContain('Quarantine Active');
+    expect(platformFixture.componentInstance.state()).toBe('locked');
+    expect((platformFixture.nativeElement as HTMLElement).textContent).toContain('Room 04 locked');
 
     const pricingFixture = TestBed.createComponent(PricingEstimator);
     pricingFixture.detectChanges();
@@ -321,20 +321,20 @@ describe('Enterprise SSR App, SEO/JSON-LD, Consent & LeadCapture (Zoneless)', ()
       seatRent: 120,
       hardCap: 400,
     });
-    expect(pricingFixture.componentInstance.legacyMonthlyCost()).toBe(2400);
-    expect(pricingFixture.componentInstance.annualHeadcountBleed()).toBe(28800);
-    expect(pricingFixture.componentInstance.monthlyCapSavings()).toBe(2000);
+    expect(pricingFixture.componentInstance.legacyAnnual()).toBe(28800);
+    expect(pricingFixture.componentInstance.lxvMaxAnnual()).toBe(4800);
+    expect(pricingFixture.componentInstance.annualSavings()).toBe(24000);
 
     const computeFixture = TestBed.createComponent(ComputeLedger);
     computeFixture.detectChanges();
-    computeFixture.componentInstance.selectVolume(100);
+    computeFixture.componentInstance.selectedTb.set(100);
     expect(computeFixture.componentInstance.activeScenario().hyperscalerAnnualUsd).toBe(108000);
     expect(computeFixture.componentInstance.activeScenario().lxvMonthlyCad).toBe(0);
 
     const defenseFixture = TestBed.createComponent(DefenseDossier);
     defenseFixture.detectChanges();
-    defenseFixture.componentInstance.setMultiplier(2);
-    expect(defenseFixture.componentInstance.fleetCount()).toBe(16);
+    defenseFixture.componentInstance.rotorcraftHulls.set(2);
+    expect(defenseFixture.componentInstance.hybridUnits()).toBe(16);
     expect((defenseFixture.nativeElement as HTMLElement).textContent).toContain('Helicopter (Right Tool for Vertical Hoist)');
   });
 });
