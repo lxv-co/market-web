@@ -29,10 +29,13 @@ var trackingParams = map[string]struct{}{
 
 // RouteMeta holds context-aware SEO and JSON-LD metadata for a route.
 type RouteMeta struct {
-	Path        string
-	Title       string
-	Description string
-	SchemaType  string
+	Path          string
+	Title         string
+	Description   string
+	SchemaType    string
+	Image         string
+	DatePublished string
+	DateModified  string
 }
 
 // CanonicalEngine prevents Host/X-Forwarded-Host poisoning and signs verified canonical URLs.
@@ -113,29 +116,100 @@ func (e *CanonicalEngine) VerifySignature(canonicalURL, signatureHex string) boo
 	return hmac.Equal([]byte(expected), []byte(signatureHex))
 }
 
-// BuildHeadMetaHTML constructs the canonical <link> and nonce-tagged JSON-LD <script>.
+// BuildHeadMetaHTML constructs the canonical <link>, hreflang alternates, and nonce-tagged JSON-LD <script>.
 func BuildHeadMetaHTML(meta RouteMeta, canonicalURL, nonce string) string {
-	schema := map[string]any{
-		"@context":    "https://schema.org",
-		"@type":       meta.SchemaType,
-		"name":        meta.Title,
-		"description": meta.Description,
-		"url":         canonicalURL,
-	}
-	if meta.SchemaType == "SoftwareApplication" {
-		schema["applicationCategory"] = "DeveloperApplication"
-		schema["operatingSystem"] = "Linux, macOS, Windows"
+	baseURL := canonicalURL
+	if qIdx := strings.IndexByte(baseURL, '?'); qIdx >= 0 {
+		baseURL = baseURL[:qIdx]
 	}
 
-	rawJSON, _ := json.Marshal(schema)
+	origin := baseURL
+	if parsed, err := url.Parse(baseURL); err == nil && parsed.Scheme != "" && parsed.Host != "" {
+		origin = parsed.Scheme + "://" + parsed.Host
+	}
+
+	imageURL := origin + "/assets/hero_sovereign_architecture_1795349681508-1376w.webp"
+	if meta.Image != "" {
+		if strings.HasPrefix(meta.Image, "http") {
+			imageURL = meta.Image
+		} else {
+			imageURL = origin + "/" + strings.TrimLeft(meta.Image, "/")
+		}
+	}
+
+	schemaType := meta.SchemaType
+	if schemaType == "" {
+		schemaType = "WebPage"
+	}
+
+	orgID := origin + "/#organization"
+	primaryNode := map[string]any{
+		"@type":       schemaType,
+		"@id":         baseURL + "#primary",
+		"name":        meta.Title,
+		"headline":    meta.Title,
+		"description": meta.Description,
+		"url":         baseURL,
+		"image":       imageURL,
+		"publisher":   map[string]string{"@id": orgID},
+	}
+
+	if schemaType == "TechArticle" {
+		if meta.DatePublished != "" {
+			primaryNode["datePublished"] = meta.DatePublished
+		} else {
+			primaryNode["datePublished"] = "2026-11-22"
+		}
+		if meta.DateModified != "" {
+			primaryNode["dateModified"] = meta.DateModified
+		} else {
+			primaryNode["dateModified"] = "2026-12-12"
+		}
+		primaryNode["mainEntityOfPage"] = baseURL
+		primaryNode["author"] = map[string]string{"@id": orgID}
+	}
+
+	graph := map[string]any{
+		"@context": "https://schema.org",
+		"@graph": []any{
+			map[string]any{
+				"@type":         "Organization",
+				"@id":           orgID,
+				"name":          "LXV Inc.",
+				"alternateName": "Λ Ξ V",
+				"url":           origin,
+			},
+			primaryNode,
+		},
+	}
+
+	rawJSON, _ := json.Marshal(graph)
 	safeJSON := strings.NewReplacer("<", `\u003c`, ">", `\u003e`, "&", `\u0026`).Replace(string(rawJSON))
 
+	alternates := []struct {
+		hreflang string
+		href     string
+	}{
+		{"en-CA", baseURL},
+		{"de-DE", baseURL + "?lang=de"},
+		{"es-ES", baseURL + "?lang=es"},
+		{"fr-CA", baseURL + "?lang=fr"},
+		{"x-default", baseURL},
+	}
+
 	var b strings.Builder
-	b.Grow(len(canonicalURL) + len(safeJSON) + 128)
+	b.Grow(len(baseURL)*6 + len(safeJSON) + 384)
 	b.WriteString(`<link rel="canonical" href="`)
 	b.WriteString(escapeAttr(canonicalURL))
 	b.WriteString(`" />`)
-	b.WriteString(`<script type="application/ld+json" nonce="`)
+	for _, alt := range alternates {
+		b.WriteString(`<link rel="alternate" hreflang="`)
+		b.WriteString(escapeAttr(alt.hreflang))
+		b.WriteString(`" href="`)
+		b.WriteString(escapeAttr(alt.href))
+		b.WriteString(`" />`)
+	}
+	b.WriteString(`<script id="schema-org-graph" type="application/ld+json" nonce="`)
 	b.WriteString(escapeAttr(nonce))
 	b.WriteString(`">`)
 	b.WriteString(safeJSON)

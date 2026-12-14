@@ -4,6 +4,7 @@ Allow: /l/
 Allow: /legal/
 Allow: /sitemap
 Disallow: /api/
+Disallow: /assets/aistudio/
 
 User-agent: GPTBot
 Allow: /
@@ -14,4 +15,5 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: /sitemap.xml
+Sitemap: https://lxv.app/sitemap.xml
+Sitemap: https://lxv.app/sitemap.txt

@@ -58,47 +58,51 @@ const GATE_ICONS: TablerIconName[] = ['scale', 'shield-check', 'cpu'];
         <div
           role="region"
           aria-roledescription="carousel"
-          aria-label="Governance and pilot validation checkpoints"
+          [attr.aria-label]="localeStore.bundle().testimonials.eyebrow"
           class="roman-glass rounded-xl p-8 sm:p-10 space-y-8"
         >
-          <div class="flex items-center justify-between gap-6">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-lg bg-[#3EB991]/12 border border-[#3EB991]/35 flex items-center justify-center text-[#3EB991] shrink-0">
-                <app-tabler-icon [name]="activeGateIcon()" [size]="20" />
+          @for (item of localeStore.bundle().testimonials.items; track item.id; let idx = $index) {
+            <div [hidden]="activeSlide() !== idx" class="space-y-8">
+              <div class="flex items-center justify-between gap-6">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-lg bg-[#3EB991]/12 border border-[#3EB991]/35 flex items-center justify-center text-[#3EB991] shrink-0">
+                    <app-tabler-icon [name]="gateIconAt(idx)" [size]="20" />
+                  </div>
+                  <span class="text-xs font-medium text-[#20B2AA]">
+                    {{ item.authorRole }}
+                  </span>
+                </div>
+                <div class="text-xs font-mono text-[#3EB991] tabular-nums text-right">
+                  {{ item.outcomeMetric }}
+                </div>
               </div>
-              <span class="text-xs font-medium text-[#20B2AA]">
-                {{ currentCheckpoint().authorRole }}
-              </span>
-            </div>
-            <div class="text-xs font-mono text-[#3EB991] tabular-nums text-right">
-              {{ currentCheckpoint().outcomeMetric }}
-            </div>
-          </div>
 
-          <div class="space-y-6" aria-live="polite">
-            <h3 class="font-heading text-xl sm:text-2xl text-[#F5FFFA] leading-snug font-semibold max-w-[52ch]">
-              {{ currentCheckpoint().authorName }}
-            </h3>
-            <p class="text-base sm:text-lg text-[#CFD2DC] leading-relaxed font-light max-w-[68ch]">
-              {{ currentCheckpoint().quote }}
-            </p>
+              <div class="space-y-6" aria-live="polite">
+                <h3 class="font-heading text-xl sm:text-2xl text-[#F5FFFA] leading-snug font-semibold max-w-[52ch]">
+                  {{ item.authorName }}
+                </h3>
+                <p class="text-base sm:text-lg text-[#CFD2DC] leading-relaxed font-light max-w-[68ch]">
+                  {{ item.quote }}
+                </p>
 
-            <div class="pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="text-xs text-[#8C94A8]">
-                <span class="text-[#F5FFFA] font-medium">{{ currentCheckpoint().organization }}</span>
-                <span aria-hidden="true" class="mx-2">·</span>
-                <span>{{ currentCheckpoint().engagementScope }}</span>
+                <div class="pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div class="text-xs text-[#8C94A8]">
+                    <span class="text-[#F5FFFA] font-medium">{{ item.organization }}</span>
+                    <span aria-hidden="true" class="mx-2">·</span>
+                    <span>{{ item.engagementScope }}</span>
+                  </div>
+                  <button
+                    type="button"
+                    (click)="scrollToBriefings()"
+                    class="text-xs font-medium text-[#3EB991] hover:underline inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                  >
+                    <span>{{ localeStore.bundle().testimonials.ctaLabel }}</span>
+                    <app-tabler-icon name="arrow-up-right" [size]="14" />
+                  </button>
+                </div>
               </div>
-              <button
-                type="button"
-                (click)="scrollToBriefings()"
-                class="text-xs font-medium text-[#3EB991] hover:underline inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
-              >
-                <span>Request Diligence Brief</span>
-                <app-tabler-icon name="arrow-up-right" [size]="14" />
-              </button>
             </div>
-          </div>
+          }
 
           <!-- Direct Slide Selector -->
           <div class="flex items-center gap-2 pt-2" role="tablist" aria-label="Select governance checkpoint">
@@ -128,13 +132,10 @@ export class TestimonialSliderSection {
   readonly activeSlide = signal(0);
 
   readonly totalSlides = computed(() => this.localeStore.bundle().testimonials.items.length);
-  readonly currentCheckpoint = computed(() => {
-    const items = this.localeStore.bundle().testimonials.items;
-    return items[this.activeSlide()] ?? items[0];
-  });
-  readonly activeGateIcon = computed<TablerIconName>(() => {
-    return GATE_ICONS[this.activeSlide()] ?? 'shield-check';
-  });
+
+  gateIconAt(idx: number): TablerIconName {
+    return GATE_ICONS[idx] ?? 'shield-check';
+  }
 
   previous(): void {
     const count = this.totalSlides();

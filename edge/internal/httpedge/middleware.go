@@ -43,14 +43,15 @@ func ApplySecurityHeaders(h http.Header, nonce string, isHTML bool) {
 		csp := strings.Join([]string{
 			"default-src 'self'",
 			"script-src 'nonce-" + nonce + "' 'strict-dynamic'",
-			"style-src 'self' 'unsafe-inline'",
-			"img-src 'self' data:",
-			"font-src 'self'",
-			"connect-src 'self' http://localhost:11434 http://127.0.0.1:11434",
+			"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+			"img-src 'self' data: https:",
+			"font-src 'self' https://fonts.gstatic.com data:",
+			"connect-src 'self'",
 			"object-src 'none'",
 			"base-uri 'none'",
 			"frame-ancestors 'none'",
 			"require-trusted-types-for 'script'",
+			"trusted-types angular angular#bundler default",
 		}, "; ")
 		h.Set("Content-Security-Policy", csp)
 	}

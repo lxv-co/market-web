@@ -2,8 +2,10 @@ package httpedge
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/binary"
+	"encoding/hex"
 	"encoding/json"
 	"log/slog"
 	"net/http"
@@ -29,32 +31,61 @@ type StaticAsset struct {
 
 // EdgeConfig wires pre-rendered slabs, static assets, LRFU cache, SEO engines, and early hints.
 type EdgeConfig struct {
-	Slabs       map[string]*slab.TemplateSlab
-	RouteMeta   map[string]seo.RouteMeta
-	Assets      map[string]*StaticAsset
-	Cache       *cache.LRFUCache
-	Canonical   *seo.CanonicalEngine
-	Sitemap     *seo.SitemapStore
-	EarlyHints  []string
-	AllowedSlug map[string]struct{}
-	Logger      *slog.Logger
+	Slabs        map[string]*slab.TemplateSlab
+	RouteMeta    map[string]seo.RouteMeta
+	Assets       map[string]*StaticAsset
+	Cache        *cache.LRFUCache
+	Canonical    *seo.CanonicalEngine
+	Sitemap      *seo.SitemapStore
+	EarlyHints   []string
+	AllowedSlug  map[string]struct{}
+	AllowedLegal map[string]struct{}
+	Logger       *slog.Logger
+}
+
+func serveNotFound(w http.ResponseWriter, r *http.Request) {
+	ApplySecurityHeaders(w.Header(), "", false)
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+	w.Header().Set("Cache-Control", "no-store")
+	http.NotFound(w, r)
 }
 
 // NewRouter builds a lock-free RadixRouter wrapped with deadline propagation and panic recovery.
 func NewRouter(cfg EdgeConfig) http.Handler {
 	rt := router.NewRadixRouter()
+	rt.SetNotFound(serveNotFound)
 
 	rt.Handle(http.MethodGet, "/", func(w http.ResponseWriter, r *http.Request, _ *router.Params) {
 		serveLandingRoute(w, r, cfg, "/")
 	})
 
+	for _, pillarPath := range []string{"/platform", "/pricing", "/compute", "/power", "/defense", "/materials"} {
+		p := pillarPath
+		rt.Handle(http.MethodGet, p, func(w http.ResponseWriter, r *http.Request, _ *router.Params) {
+			serveLandingRoute(w, r, cfg, p)
+		})
+	}
+
 	rt.Handle(http.MethodGet, "/l/{slug}", func(w http.ResponseWriter, r *http.Request, params *router.Params) {
 		slug := params.Get("slug")
 		if _, ok := cfg.AllowedSlug[slug]; !ok {
-			http.NotFound(w, r)
+			serveNotFound(w, r)
 			return
 		}
 		serveLandingRoute(w, r, cfg, "/l/"+slug)
+	})
+
+	rt.Handle(http.MethodGet, "/legal/{slug}", func(w http.ResponseWriter, r *http.Request, params *router.Params) {
+		slug := params.Get("slug")
+		if _, ok := cfg.AllowedLegal[slug]; !ok {
+			serveNotFound(w, r)
+			return
+		}
+		serveLandingRoute(w, r, cfg, "/legal/"+slug)
+	})
+
+	rt.Handle(http.MethodGet, "/sitemap", func(w http.ResponseWriter, r *http.Request, _ *router.Params) {
+		serveLandingRoute(w, r, cfg, "/sitemap")
 	})
 
 	rt.Handle(http.MethodGet, "/sitemap.xml", func(w http.ResponseWriter, r *http.Request, _ *router.Params) {
@@ -75,11 +106,20 @@ func NewRouter(cfg EdgeConfig) http.Handler {
 		_, _ = w.Write(snap.RawXML)
 	})
 
+	rt.Handle(http.MethodGet, "/sitemap.txt", func(w http.ResponseWriter, r *http.Request, _ *router.Params) {
+		snap := cfg.Sitemap.Snapshot()
+		ApplySecurityHeaders(w.Header(), "", false)
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("Cache-Control", "public, max-age=300")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(snap.RawTXT)
+	})
+
 	rt.Handle(http.MethodGet, "/robots.txt", func(w http.ResponseWriter, r *http.Request, _ *router.Params) {
 		snap := cfg.Sitemap.Snapshot()
 		ApplySecurityHeaders(w.Header(), "", false)
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		w.Header().Set("Cache-Control", "public, max-age=3600")
+		w.Header().Set("Cache-Control", "public, max-age=3600, must-revalidate")
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(snap.Robots)
 	})
@@ -89,13 +129,17 @@ func NewRouter(cfg EdgeConfig) http.Handler {
 		assetKey := "/assets" + cleanRel
 		asset, ok := cfg.Assets[assetKey]
 		if !ok {
-			http.NotFound(w, r)
+			serveNotFound(w, r)
 			return
 		}
 
 		ApplySecurityHeaders(w.Header(), "", false)
 		w.Header().Set("Content-Type", asset.ContentType)
-		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		if strings.HasSuffix(cleanRel, ".webp") || strings.HasSuffix(cleanRel, ".avif") || strings.HasSuffix(cleanRel, ".jpg") {
+			w.Header().Set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800")
+		} else {
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		}
 		w.Header().Set("ETag", asset.ETag)
 		w.Header().Add("Vary", "Accept-Encoding")
 		if asset.DictHash != "" {
@@ -182,6 +226,11 @@ func encodePartialResumeBinary(routePath string, discountPct uint8, ts int64) st
 	return base64.StdEncoding.EncodeToString(buf.Bytes())
 }
 
+func computeRouteETag(slabETag, canonicalURL string) string {
+	sum := sha256.Sum256([]byte(slabETag + "|" + canonicalURL))
+	return `W/"` + hex.EncodeToString(sum[:8]) + `"`
+}
+
 func serveLandingRoute(w http.ResponseWriter, r *http.Request, cfg EdgeConfig, routePath string) {
 	if r.Context().Err() != nil {
 		return
@@ -192,7 +241,7 @@ func serveLandingRoute(w http.ResponseWriter, r *http.Request, cfg EdgeConfig, r
 		templateSlab, ok = cfg.Slabs["/"]
 	}
 	if !ok {
-		http.NotFound(w, r)
+		serveNotFound(w, r)
 		return
 	}
 
@@ -204,6 +253,15 @@ func serveLandingRoute(w http.ResponseWriter, r *http.Request, cfg EdgeConfig, r
 	)
 	if err != nil {
 		http.Error(w, "Untrusted Host header", http.StatusBadRequest)
+		return
+	}
+
+	routeETag := computeRouteETag(templateSlab.ETag(), canonicalURL)
+	if r.Header.Get("If-None-Match") == routeETag {
+		ApplySecurityHeaders(w.Header(), "", false)
+		w.Header().Set("ETag", routeETag)
+		w.Header().Add("Vary", "Accept-Encoding")
+		w.WriteHeader(http.StatusNotModified)
 		return
 	}
 
@@ -232,7 +290,7 @@ func serveLandingRoute(w http.ResponseWriter, r *http.Request, cfg EdgeConfig, r
 	ApplySecurityHeaders(w.Header(), nonce, true)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "public, max-age=0, must-revalidate")
-	w.Header().Set("ETag", templateSlab.ETag())
+	w.Header().Set("ETag", routeETag)
 	w.Header().Add("Link", "<"+canonicalURL+">; rel=\"canonical\"")
 	w.Header().Set("X-Canonical-Sig", canonicalSig)
 	w.Header().Add("Vary", "Accept-Encoding")

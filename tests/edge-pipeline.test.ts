@@ -11,15 +11,19 @@ import {
 import { decodePartialResumeBinary, normalizeLandingPath } from '../src/app/core/partial-resume.protocol';
 
 describe('Bun Edge Pre-Render, ESM & Partial Resume Pipeline', () => {
-  test('prepareEdgeSlab preserves <app-root> hydration anchors and injects Go sentinels outside it', () => {
+  test('prepareEdgeSlab preserves <app-root> hydration anchors, strips duplicate canonical/schema, and injects Go sentinels outside it', () => {
     const mockSsrHtml =
-      '<!doctype html><html><head><title>App</title></head><body><app-root ngh="0"><!----><div>Ready</div></app-root></body></html>';
+      '<!doctype html><html><head><title>App</title><link rel="canonical" href="https://example.com/" /><script id="schema-org-graph" type="application/ld+json">{}</script><script src="/assets/main.js"></script></head><body><app-root ngh="0"><!----><div>Ready</div></app-root></body></html>';
 
     const slab = prepareEdgeSlab(mockSsrHtml);
     expect(slab).toContain('<!--GO:HEAD_META-->');
     expect(slab).toContain('<!--GO:CSP_NONCE-->');
     expect(slab).toContain('<!--GO:STATE_INJECT-->');
     expect(slab).toContain('<!--nghm--><app-root ngh="0"><!----><div>Ready</div></app-root>');
+    expect(slab).not.toContain('https://example.com/');
+    expect(slab).not.toContain('id="schema-org-graph"');
+    expect(slab).toContain('src="/assets/main.js"');
+    expect(slab).toContain('nonce="<!--GO:CSP_NONCE-->"');
 
     const appStart = slab.indexOf('<app-root');
     const appEnd = slab.indexOf('</app-root>');

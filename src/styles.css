@@ -40,7 +40,7 @@
   body {
     background-color: var(--gunmetal);
     color: var(--on-surface);
-    font-family: 'Lexend', system-ui, -apple-system, sans-serif;
+    font-family: 'Lexend Deca', system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
   }

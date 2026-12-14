@@ -26,5 +26,13 @@
 - [x] **DOCS-002**: Master Developer Guide (`DEVELOPER_GUIDE.md`), Engineering Best Practices (`best-practices.md`), and Autonomous Agent Operations Manual (`AGENTS.md`)
 - [x] **BRAND-001**: Integrated corporate mark Λ Ξ V and Defense | Energy | Compute pillars for LXV Inc. across navigation, footers, schema.org, and i18n copy
 - [x] **BRAND-002**: Created standalone `LxvBrand` component (`src/app/components/lxv-brand.ts`) using the Comfortaa font (`font-heading`) and integrated it into the top navigation bar.
+- [x] **NG-002**: Resolved NgOptimizedImage aspect ratio warning (NG02952) by switching hero image to fill layout mode in `HeroSection`.
+- [x] **SEO-001**: Enforced `CanMatchFn` slug allowlists, Angular `TitleStrategy`, prerendered `/sitemap` & `/legal/*`, and true `404` (`X-Robots-Tag: noindex, nofollow`) via `NotFoundPage`.
+- [x] **SEO-002**: Unified `en/de/es/fr` canonical + `?lang=` hreflang parity, route-scoped `FAQPage` / `TechArticle` / `CollectionPage` JSON-LD, and complete 4-locale UI/intake/legal copy.
+- [x] **SEO-003**: Exposed SSR DOM content for FAQ/Tabs/Slides via `[hidden]`, fixed footer `<h2>` heading semantics, crawlable `<a [hreflang]>` locale switchers, and `/sitemap?q=` search filtering.
+- [x] **SEO-004**: Generated responsive WebP assets (`-480w`..`-1376w`) + `IMAGE_LOADER`, non-blocking Google Fonts, Hono `compress()` + `301` trailing-slash normalization, tiered `Cache-Control`, and `Disallow: /assets/aistudio/`.
+- [x] **SEO-005**: Hardened `scripts/build-edge.ts` (`HTMLRewriter`), Go Edge `/legal/{slug}`, `/sitemap`, `/sitemap.txt`, 404 `noindex`, CSP Trusted Types, and `CANONICAL_HMAC_KEY` env loading.
+- [x] **PRIVACY-001**: Implemented multi-signal EU/EEA/UK ePrivacy jurisdiction gating (`eu-jurisdiction.ts`, `ConsentService`) and redesigned `CookieConsentBar` into a zero-tracker Storage & Custody Ledger across `en`/`fr`/`de`/`es`.
+- [x] **PORTAL-001**: Implemented 7-route commercial architecture (`/`, `/platform`, `/pricing`, `/compute`, `/power`, `/defense`, `/materials`) with interactive anti-cringe proof engines, Grounded Absurdist voice alignment, navigation/sitemap/SEO parity, and Hono + Go Edge routing.
 - [ ] **EDGE-DEPLOY-001**: Multi-container edge orchestration harness combining Go Edge gateway (`:8080`) and Node/Hono SSR backend (`:4000`)
 - [ ] **TELEMETRY-002**: Distributed OpenTelemetry tracing spans bridging Go Edge request IDs into Hono SSR `Server-Timing` headers

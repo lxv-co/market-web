@@ -1,47 +1,34 @@
-import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { DOCUMENT, NgOptimizedImage } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { LeadBotService } from '../core/lead-bot.service';
 import { LocaleStore } from '../core/locale.store';
 import { TablerIcon } from './tabler-icon';
 
-interface TabVisualSpec {
-  imageUrl: string;
-  boundaryTag: string;
-  diligencePath: string;
-  targetScope: string;
-}
+type TabKey = 'power' | 'compute' | 'minerals' | 'stewardship';
 
-const TAB_VISUAL_MAP: Record<string, TabVisualSpec> = {
+const TAB_IMAGE_MAP: Record<TabKey, { imageUrl: string; trackIndex: number }> = {
   power: {
     imageUrl: '/src/assets/images/hero_sovereign_architecture_1795349681508.jpg',
-    boundaryTag: 'Primary Generation · Sealed Subsurface Exchange',
-    diligencePath: 'Grid Interconnection & Storage Envelope (NDA)',
-    targetScope: 'Clean Baseload Power & Infrastructure Capital',
+    trackIndex: 2,
   },
   compute: {
     imageUrl: '/src/assets/images/bento_local_inference_1795349680667.jpg',
-    boundaryTag: 'Sovereign Residency · Direct Liquid Capture',
-    diligencePath: 'Tenancy Isolation & Thermal Handoff Spec (NDA)',
-    targetScope: 'Sovereign AI Compute & Data Residency',
+    trackIndex: 0,
   },
   minerals: {
     imageUrl: '/src/assets/images/enterprise_vault_studio_1795357996046.jpg',
-    boundaryTag: 'Offtake Co-Location · Non-Fossil Thermal Supply',
-    diligencePath: 'Extraction Kinetics & 180-Day Pilot Gates (NDA)',
-    targetScope: 'Critical Minerals & Thermal Co-Location',
+    trackIndex: 1,
   },
   stewardship: {
     imageUrl: '/src/assets/images/enterprise_vault_studio_1795357996046.jpg',
-    boundaryTag: 'Site Renewal · Circular Water Containment',
-    diligencePath: 'AER / Municipal Corridor Assessment Portfolio (NDA)',
-    targetScope: 'Municipal, Landowner & Regulatory Partnerships',
+    trackIndex: 3,
   },
 };
 
 @Component({
   selector: 'app-value-proposition',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TablerIcon],
+  imports: [TablerIcon, NgOptimizedImage],
   template: `
     <section
       id="capabilities"
@@ -68,7 +55,7 @@ const TAB_VISUAL_MAP: Record<string, TabVisualSpec> = {
           <!-- Accessible Tablist -->
           <div
             role="tablist"
-            aria-label="Architecture capabilities"
+            [attr.aria-label]="localeStore.bundle().valueProps.eyebrow"
             class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#12141A] border border-white/10"
           >
             @for (tab of localeStore.bundle().valueProps.tabs; track tab.id; let idx = $index) {
@@ -92,88 +79,93 @@ const TAB_VISUAL_MAP: Record<string, TabVisualSpec> = {
           </div>
         </div>
 
-        <!-- Layered Split Panel -->
-        <div
-          role="tabpanel"
-          [id]="'vp-panel-' + activeTab().id"
-          [attr.aria-labelledby]="'vp-tab-' + activeTab().id"
-          class="roman-glass rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 lg:items-stretch"
-        >
-          <div class="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-between gap-8">
-            <div class="space-y-5">
-              <div class="text-xs font-medium text-[#20B2AA]">
-                {{ activeTab().eyebrow }}
-              </div>
-              <h3 class="font-heading text-2xl sm:text-3xl font-semibold text-[#F5FFFA]">
-                {{ activeTab().title }}
-              </h3>
-              <p class="text-sm sm:text-base text-[#CFD2DC] font-light leading-relaxed max-w-[65ch]">
-                {{ activeTab().summary }}
-              </p>
+        <!-- Layered Split Panels (all rendered in SSR DOM, inactive hidden visually) -->
+        @for (tab of localeStore.bundle().valueProps.tabs; track tab.id; let idx = $index) {
+          <div
+            role="tabpanel"
+            [id]="'vp-panel-' + tab.id"
+            [attr.aria-labelledby]="'vp-tab-' + tab.id"
+            [hidden]="activeIndex() !== idx"
+            class="roman-glass rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 lg:items-stretch"
+          >
+            <div class="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-between gap-8">
+              <div class="space-y-5">
+                <div class="text-xs font-medium text-[#20B2AA]">
+                  {{ tab.eyebrow }}
+                </div>
+                <h3 class="font-heading text-2xl sm:text-3xl font-semibold text-[#F5FFFA]">
+                  {{ tab.title }}
+                </h3>
+                <p class="text-sm sm:text-base text-[#CFD2DC] font-light leading-relaxed max-w-[65ch]">
+                  {{ tab.summary }}
+                </p>
 
-              <ul class="space-y-3 pt-2">
-                @for (bullet of activeTab().bullets; track bullet) {
-                  <li class="flex items-start gap-3 text-sm text-[#E3E2E7]">
-                    <app-tabler-icon
-                      name="check"
-                      [size]="16"
-                      iconClass="text-[#3EB991] mt-0.5 shrink-0"
-                    />
-                    <span>{{ bullet }}</span>
-                  </li>
-                }
-              </ul>
+                <ul class="space-y-3 pt-2">
+                  @for (bullet of tab.bullets; track bullet) {
+                    <li class="flex items-start gap-3 text-sm text-[#E3E2E7]">
+                      <app-tabler-icon
+                        name="check"
+                        [size]="16"
+                        iconClass="text-[#3EB991] mt-0.5 shrink-0"
+                      />
+                      <span>{{ bullet }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+
+              <div class="pt-6 border-t border-white/10 flex flex-wrap items-baseline justify-between gap-4">
+                <div>
+                  <span class="font-heading text-2xl font-bold text-[#3EB991] tabular-nums">
+                    {{ tab.metricValue }}
+                  </span>
+                  <span class="text-xs text-[#8C94A8] ml-3">
+                    {{ tab.metricCaption }}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  (click)="routeTabTrack(tab.id)"
+                  class="text-xs font-medium text-[#20B2AA] hover:text-[#3EB991] hover:underline inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                >
+                  <span>{{ localeStore.bundle().hero.primaryCta }}</span>
+                  <app-tabler-icon name="arrow-right" [size]="14" />
+                </button>
+              </div>
             </div>
 
-            <div class="pt-6 border-t border-white/10 flex flex-wrap items-baseline justify-between gap-4">
-              <div>
-                <span class="font-heading text-2xl font-bold text-[#3EB991] tabular-nums">
-                  {{ activeTab().metricValue }}
-                </span>
-                <span class="text-xs text-[#8C94A8] ml-3">
-                  {{ activeTab().metricCaption }}
-                </span>
-              </div>
-              <button
-                type="button"
-                (click)="routeActiveTrack()"
-                class="text-xs font-medium text-[#20B2AA] hover:text-[#3EB991] hover:underline inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
-              >
-                <span>{{ localeStore.bundle().hero.primaryCta }}</span>
-                <app-tabler-icon name="arrow-right" [size]="14" />
-              </button>
-            </div>
+            <figure class="lg:col-span-5 relative min-h-[280px] bg-[#121317] flex flex-col justify-end overflow-hidden">
+              @if (!vaultImageFailed()) {
+                <img
+                  [ngSrc]="imageFor(tab.id)"
+                  ngSrcset="480w, 768w, 1024w, 1376w"
+                  sizes="(max-width: 1024px) 100vw, 42vw"
+                  [alt]="tab.title"
+                  width="1376"
+                  height="768"
+                  loading="lazy"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                  (error)="vaultImageFailed.set(true)"
+                  class="w-full h-full object-cover"
+                />
+              } @else {
+                <div class="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-[#121317]">
+                  <app-tabler-icon name="building" [size]="36" iconClass="text-[#20B2AA]" />
+                  <span class="text-xs text-[#8C94A8]">{{ localeStore.bundle().valueProps.visualCaption }}</span>
+                </div>
+              }
+              <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0D0E12]/95 via-[#0D0E12]/70 to-transparent p-6 space-y-1.5">
+                <div class="text-xs font-medium text-[#3EB991]">
+                  {{ visualSpecFor(tab.id).boundaryTag }}
+                </div>
+                <div class="text-xs text-[#CFD2DC]">
+                  {{ visualSpecFor(tab.id).diligencePath }}
+                </div>
+              </figcaption>
+            </figure>
           </div>
-
-          <figure class="lg:col-span-5 relative min-h-[280px] bg-[#121317] flex flex-col justify-end overflow-hidden">
-            @if (!vaultImageFailed()) {
-              <img
-                [src]="activeVisual().imageUrl"
-                [alt]="activeTab().title"
-                width="1376"
-                height="768"
-                loading="lazy"
-                decoding="async"
-                referrerpolicy="no-referrer"
-                (error)="vaultImageFailed.set(true)"
-                class="w-full h-full object-cover"
-              />
-            } @else {
-              <div class="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-[#121317]">
-                <app-tabler-icon name="building" [size]="36" iconClass="text-[#20B2AA]" />
-                <span class="text-xs text-[#8C94A8]">{{ localeStore.bundle().valueProps.visualCaption }}</span>
-              </div>
-            }
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0D0E12]/95 via-[#0D0E12]/70 to-transparent p-6 space-y-1.5">
-              <div class="text-xs font-medium text-[#3EB991]">
-                {{ activeVisual().boundaryTag }}
-              </div>
-              <div class="text-xs text-[#CFD2DC]">
-                {{ activeVisual().diligencePath }}
-              </div>
-            </figcaption>
-          </figure>
-        </div>
+        }
       </div>
     </section>
   `,
@@ -186,18 +178,23 @@ export class ValuePropositionSection {
   readonly activeIndex = signal(0);
   readonly vaultImageFailed = signal(false);
 
-  readonly activeTab = computed(() => {
-    const tabs = this.localeStore.bundle().valueProps.tabs;
-    return tabs[this.activeIndex()] ?? tabs[0];
-  });
+  imageFor(tabId: string): string {
+    return (TAB_IMAGE_MAP[tabId as TabKey] ?? TAB_IMAGE_MAP.power).imageUrl;
+  }
 
-  readonly activeVisual = computed(() => {
-    const id = this.activeTab().id;
-    return TAB_VISUAL_MAP[id] ?? TAB_VISUAL_MAP['power'];
-  });
+  visualSpecFor(tabId: string) {
+    const specs = this.localeStore.bundle().valueProps.visualSpecs;
+    return specs[tabId as TabKey] ?? specs.power;
+  }
 
-  routeActiveTrack(): void {
-    this.leadBot.selectTrack(this.activeVisual().targetScope);
+  routeTabTrack(tabId: string): void {
+    const spec = TAB_IMAGE_MAP[tabId as TabKey] ?? TAB_IMAGE_MAP.power;
+    const scope =
+      this.localeStore.bundle().contact.serviceScopes[spec.trackIndex] ??
+      this.localeStore.bundle().contact.serviceScopes[0];
+    if (scope) {
+      this.leadBot.selectTrack(scope);
+    }
     this.doc.getElementById('agent-studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }

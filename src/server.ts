@@ -7,6 +7,7 @@ import {
 } from '@angular/ssr/node';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
+import { etag } from 'hono/etag';
 import { wrapTime } from 'hono/timing';
 import { existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -16,6 +17,18 @@ import { assertValidEnvironment } from './server/env-validator';
 // Enforce strict enterprise & defense environment validation at startup
 assertValidEnvironment();
 
+const HASHED_ASSET_REGEX = /-[A-Z0-9]{8,}\.(js|css|woff2?)$/i;
+const REVALIDATE_PATHS = new Set(['/sw.js', '/robots.txt', '/manifest.webmanifest']);
+
+function resolveStaticCacheControl(reqPath: string): string {
+  if (HASHED_ASSET_REGEX.test(reqPath)) {
+    return 'public, max-age=31536000, immutable';
+  }
+  if (REVALIDATE_PATHS.has(reqPath) || reqPath.endsWith('.html')) {
+    return 'public, max-age=0, must-revalidate';
+  }
+  return 'public, max-age=86400, stale-while-revalidate=604800';
+}
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -31,13 +44,15 @@ if (existsSync(browserDistFolder)) {
     }
     const res = await serveStatic({
       root: staticRoot,
-      onFound: (_path, ctx) => {
-        ctx.header('Cache-Control', 'public, max-age=31536000, immutable');
+      onFound: (filePath, ctx) => {
+        ctx.header('Cache-Control', resolveStaticCacheControl(filePath));
       },
     })(c, next);
     return res;
   });
 }
+
+app.use('*', etag({ weak: true }));
 
 app.all('*', async (c) => {
   const response = await wrapTime(
@@ -47,11 +62,26 @@ app.all('*', async (c) => {
     'Angular SSR Render',
   );
   if (response) {
-    return response;
+    const headers = new Headers(response.headers);
+    const existingVary = headers.get('Vary');
+    const varyValues = new Set(
+      (existingVary ? existingVary.split(',') : []).map((v) => v.trim()).filter(Boolean),
+    );
+    varyValues.add('Accept-Language');
+    varyValues.add('Accept-Encoding');
+    headers.set('Vary', Array.from(varyValues).join(', '));
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
   }
   return new Response('Not Found', {
     status: 404,
-    headers: { 'x-angular-ssr-miss': '1' },
+    headers: {
+      'x-angular-ssr-miss': '1',
+      'X-Robots-Tag': 'noindex, nofollow',
+    },
   });
 });
 

@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 export type TablerIconName =
+  | 'adjustments'
   | 'alert-triangle'
   | 'arrow-right'
   | 'arrow-up-right'
   | 'bolt'
   | 'brain'
   | 'building'
+  | 'calculator'
   | 'check'
   | 'chevron-down'
   | 'chevron-left'
@@ -16,19 +18,26 @@ export type TablerIconName =
   | 'cpu'
   | 'cpu-2'
   | 'currency-dollar'
+  | 'database'
+  | 'download'
+  | 'droplet'
   | 'external-link'
   | 'file-text'
+  | 'gauge'
   | 'globe'
   | 'loader-2'
+  | 'lock'
   | 'mail'
   | 'menu-2'
   | 'message'
+  | 'plane'
   | 'quote'
   | 'refresh'
   | 'scale'
   | 'send'
   | 'server'
   | 'shield-check'
+  | 'shield-lock'
   | 'sitemap'
   | 'terminal-2'
   | 'user'
@@ -36,6 +45,17 @@ export type TablerIconName =
   | 'x';
 
 const TABLER_PATHS: Record<TablerIconName, string[]> = {
+  adjustments: [
+    'M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0',
+    'M6 4v4',
+    'M6 12v8',
+    'M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0',
+    'M12 4v10',
+    'M12 18v2',
+    'M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0',
+    'M18 4v1',
+    'M18 9v11',
+  ],
   'alert-triangle': [
     'M12 9v4',
     'M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0',
@@ -163,6 +183,11 @@ const TABLER_PATHS: Record<TablerIconName, string[]> = {
     'M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06',
     'M15 19l2 2l4 -4',
   ],
+  'shield-lock': [
+    'M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3',
+    'M11 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0',
+    'M12 12l0 2.5',
+  ],
   sitemap: [
     'M3 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2',
     'M15 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2',
@@ -185,6 +210,43 @@ const TABLER_PATHS: Record<TablerIconName, string[]> = {
     'M6.343 12.343a7.963 7.963 0 0 1 3.864 -2.14m4.163 .155a7.965 7.965 0 0 1 3.287 2',
     'M3.515 9.515a12 12 0 0 1 3.544 -2.455m3.101 -.92a12 12 0 0 1 10.325 3.374',
     'M3 3l18 18',
+  ],
+  calculator: [
+    'M4 5a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -14',
+    'M8 8a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1v1a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1l0 -1',
+    'M8 14l0 .01',
+    'M12 14l0 .01',
+    'M16 14l0 .01',
+    'M8 17l0 .01',
+    'M12 17l0 .01',
+    'M16 17l0 .01',
+  ],
+  database: [
+    'M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0',
+    'M4 6v6a8 3 0 0 0 16 0v-6',
+    'M4 12v6a8 3 0 0 0 16 0v-6',
+  ],
+  download: [
+    'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2',
+    'M7 11l5 5l5 -5',
+    'M12 4l0 12',
+  ],
+  droplet: [
+    'M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546z',
+  ],
+  gauge: [
+    'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0',
+    'M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0',
+    'M13.41 10.59l2.59 -2.59',
+    'M7 12a5 5 0 0 1 5 -5',
+  ],
+  lock: [
+    'M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6',
+    'M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0',
+    'M8 11v-4a4 4 0 1 1 8 0v4',
+  ],
+  plane: [
+    'M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3l4 7',
   ],
   x: ['M18 6l-12 12', 'M6 6l12 12'],
 };

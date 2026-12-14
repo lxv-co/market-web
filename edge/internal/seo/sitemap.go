@@ -8,18 +8,27 @@ import (
 	"time"
 )
 
+// SitemapAlternate represents a multilingual hreflang alternate link.
+type SitemapAlternate struct {
+	HrefLang string
+	Href     string
+}
+
 // SitemapEntry defines an indexable route emitted in /sitemap.xml.
 type SitemapEntry struct {
 	Loc        string
 	LastMod    string
 	ChangeFreq string
 	Priority   string
+	Alternates []SitemapAlternate
+	Images     []string
 }
 
 // SitemapSnapshot is an immutable pre-compressed snapshot stored in RAM.
 type SitemapSnapshot struct {
 	RawXML  []byte
 	GzipXML []byte
+	RawTXT  []byte
 	Robots  []byte
 	BuiltAt time.Time
 }
@@ -40,10 +49,14 @@ func NewSitemapStore(origin string, entries []SitemapEntry) (*SitemapStore, erro
 // Rebuild constructs fresh XML and gzip buffers on the heap and swaps the pointer atomically.
 func (s *SitemapStore) Rebuild(origin string, entries []SitemapEntry) error {
 	var xmlBuf bytes.Buffer
-	xmlBuf.Grow(512 + len(entries)*180)
+	var txtBuf bytes.Buffer
+	xmlBuf.Grow(512 + len(entries)*320)
 	xmlBuf.WriteString(`<?xml version="1.0" encoding="UTF-8"?>`)
-	xmlBuf.WriteString(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`)
+	xmlBuf.WriteString(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">`)
 	for _, entry := range entries {
+		txtBuf.WriteString(entry.Loc)
+		txtBuf.WriteByte('\n')
+
 		xmlBuf.WriteString("<url>")
 		xmlBuf.WriteString("<loc>")
 		xmlBuf.WriteString(escapeXML(entry.Loc))
@@ -62,6 +75,18 @@ func (s *SitemapStore) Rebuild(origin string, entries []SitemapEntry) error {
 			xmlBuf.WriteString("<priority>")
 			xmlBuf.WriteString(escapeXML(entry.Priority))
 			xmlBuf.WriteString("</priority>")
+		}
+		for _, alt := range entry.Alternates {
+			xmlBuf.WriteString(`<xhtml:link rel="alternate" hreflang="`)
+			xmlBuf.WriteString(escapeXML(alt.HrefLang))
+			xmlBuf.WriteString(`" href="`)
+			xmlBuf.WriteString(escapeXML(alt.Href))
+			xmlBuf.WriteString(`" />`)
+		}
+		for _, img := range entry.Images {
+			xmlBuf.WriteString("<image:image><image:loc>")
+			xmlBuf.WriteString(escapeXML(img))
+			xmlBuf.WriteString("</image:loc></image:image>")
 		}
 		xmlBuf.WriteString("</url>")
 	}
@@ -82,11 +107,21 @@ func (s *SitemapStore) Rebuild(origin string, entries []SitemapEntry) error {
 		return err
 	}
 
-	robots := []byte("User-agent: *\nAllow: /\nSitemap: " + strings.TrimRight(origin, "/") + "/sitemap.xml\n")
+	cleanOrigin := strings.TrimRight(origin, "/")
+	robots := []byte(strings.Join([]string{
+		"User-agent: *",
+		"Allow: /",
+		"Disallow: /api/",
+		"Disallow: /assets/aistudio/",
+		"Sitemap: " + cleanOrigin + "/sitemap.xml",
+		"Sitemap: " + cleanOrigin + "/sitemap.txt",
+		"",
+	}, "\n"))
 
 	snap := &SitemapSnapshot{
 		RawXML:  rawBytes,
 		GzipXML: gzBuf.Bytes(),
+		RawTXT:  txtBuf.Bytes(),
 		Robots:  robots,
 		BuiltAt: time.Now().UTC(),
 	}

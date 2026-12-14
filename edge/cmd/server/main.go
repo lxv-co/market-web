@@ -82,36 +82,157 @@ func main() {
 	routeMeta := map[string]seo.RouteMeta{
 		"/": {
 			Path:        "/",
-			Title:       "Sovereign AI & Autonomous Platform",
-			Description: "Zero-abstraction Zoneless Angular and Go 1.22+ edge SSR landing engine.",
-			SchemaType:  "SoftwareApplication",
+			Title:       "LXV Inc. (Λ Ξ V) | Grounded Infrastructure & $0/Seat Company OS",
+			Description: "Built in Alberta: $0/seat Company OS, bare-metal Canadian compute with $0/TB egress, behind-the-meter baseload pads, and -40°C hybrid cargo airframes.",
+			SchemaType:  "Organization",
+			Image:       "/assets/hero_sovereign_architecture_1795349681508-1376w.webp",
+		},
+		"/platform": {
+			Path:        "/platform",
+			Title:       "Company OS — $0/Seat & Sealed Compartments | LXV Inc. (Λ Ξ V)",
+			Description: "Ten core tools in sealed compartments with human approval before cash moves, Lock & Fix isolation, and $0 per head.",
+			SchemaType:  "WebPage",
+			Image:       "/assets/bento_local_inference_1795349680667-1376w.webp",
+		},
+		"/pricing": {
+			Path:        "/pricing",
+			Title:       "Transparent Pricing & Hard Spending Caps | LXV Inc. (Λ Ξ V)",
+			Description: "End per-seat SaaS rent and surprise overage bills with metered billing at wholesale cost and hard monthly caps.",
+			SchemaType:  "WebPage",
+			Image:       "/assets/bento_local_inference_1795349680667-1376w.webp",
+		},
+		"/compute": {
+			Path:        "/compute",
+			Title:       "Bare-Metal Canadian Compute & $0 Egress | LXV Inc. (Λ Ξ V)",
+			Description: "Physical Canadian bare-metal custody under PIPEDA, Alberta PIPA, and Quebec Law 25 with zero outbound egress tolls.",
+			SchemaType:  "TechArticle",
+			Image:       "/assets/bento_local_inference_1795349680667-1376w.webp",
+		},
+		"/power": {
+			Path:        "/power",
+			Title:       "Behind-the-Meter Baseload Power Pads | LXV Inc. (Λ Ξ V)",
+			Description: "Bypass Alberta's 27.6 GW AESO grid queue and -40°C emergency curtailment alerts with private behind-the-meter baseload pads.",
+			SchemaType:  "TechArticle",
+			Image:       "/assets/hero_sovereign_architecture_1795349681508-1376w.webp",
+		},
+		"/defense": {
+			Path:        "/defense",
+			Title:       "Cold-Weather Hybrid Cargo Airframe & CGP Readiness | LXV Inc. (Λ Ξ V)",
+			Description: "$1.8M -40°C hybrid cargo airframe delivering an 8-for-1 fleet procurement advantage with honest flight boundaries and CGP/CPCSC readiness.",
+			SchemaType:  "TechArticle",
+			Image:       "/assets/enterprise_vault_studio_1795357996046-1376w.webp",
+		},
+		"/materials": {
+			Path:        "/materials",
+			Title:       "Closed-Loop Brine Extraction & Lab Assays | LXV Inc. (Λ Ξ V)",
+			Description: "Western Canadian brine extraction measured in hours on <3% land footprint with deep formation reinjection.",
+			SchemaType:  "TechArticle",
+			Image:       "/assets/hero_sovereign_architecture_1795349681508-1376w.webp",
 		},
 		"/l/architecture": {
 			Path:        "/l/architecture",
-			Title:       "Architecture | Sovereign AI Platform",
-			Description: "Memory-mapped Brotli delivery, HTTP/2 103 Early Hints, and incremental hydration.",
-			SchemaType:  "SoftwareApplication",
+			Title:       "Architecture | LXV Inc. (Λ Ξ V) Compute & Edge",
+			Description: "Isolated compute nodes, Brotli edge caching, and sub-50ms deterministic verification architecture.",
+			SchemaType:  "TechArticle",
+			Image:       "/assets/bento_local_inference_1795349680667-1376w.webp",
 		},
 		"/l/benchmarks": {
 			Path:        "/l/benchmarks",
-			Title:       "Benchmarks | Sovereign AI Platform",
-			Description: "Verified Core Web Vitals architecture targeting zero CLS and minimal TBT.",
+			Title:       "Benchmarks & Verification | LXV Inc. (Λ Ξ V)",
+			Description: "Deterministic verification metrics, zero-CLS edge rendering, and energy resilience benchmarks.",
 			SchemaType:  "Organization",
+			Image:       "/assets/hero_sovereign_architecture_1795349681508-1376w.webp",
 		},
 		"/l/lead-studio": {
 			Path:        "/l/lead-studio",
-			Title:       "Lead Studio | Sovereign AI Platform",
-			Description: "Deterministic local Ollama and server-proxied cloud lead qualification.",
-			SchemaType:  "SoftwareApplication",
+			Title:       "Executive Briefing & Lead Studio | LXV Inc. (Λ Ξ V)",
+			Description: "Confidential NDA-protected briefing intake, Canadian custody deployment scoping, and diligence.",
+			SchemaType:  "ProfessionalService",
+			Image:       "/assets/enterprise_vault_studio_1795357996046-1376w.webp",
+		},
+		"/sitemap": {
+			Path:        "/sitemap",
+			Title:       "Site Index & Directory | LXV Inc. (Λ Ξ V)",
+			Description: "Searchable directory of compute, power, defense, and brine infrastructure routes, governance policies, and NDA briefing channels.",
+			SchemaType:  "CollectionPage",
+			Image:       "/assets/hero_sovereign_architecture_1795349681508-1376w.webp",
+		},
+		"/legal/privacy": {
+			Path:        "/legal/privacy",
+			Title:       "Privacy Policy (PIPEDA & GDPR) | LXV Inc. (Λ Ξ V)",
+			Description: "Canadian data residency, PIPEDA compliance, and GDPR privacy protections for LXV Inc. services.",
+			SchemaType:  "WebPage",
+		},
+		"/legal/terms": {
+			Path:        "/legal/terms",
+			Title:       "Terms of Service | LXV Inc. (Λ Ξ V)",
+			Description: "Enterprise service governance and acceptable-use framework for LXV Inc. deployments.",
+			SchemaType:  "WebPage",
+		},
+		"/legal/cookies": {
+			Path:        "/legal/cookies",
+			Title:       "Cookie & Telemetry Disclosure | LXV Inc. (Λ Ξ V)",
+			Description: "Granular consent controls and essential session cookie usage at LXV Inc.",
+			SchemaType:  "WebPage",
+		},
+		"/legal/dpa": {
+			Path:        "/legal/dpa",
+			Title:       "GDPR Data Processing Agreement | LXV Inc. (Λ Ξ V)",
+			Description: "Data Processing Addendum establishing sub-processor safeguards and encryption residency.",
+			SchemaType:  "WebPage",
+		},
+		"/legal/accessibility": {
+			Path:        "/legal/accessibility",
+			Title:       "Accessibility Conformance | LXV Inc. (Λ Ξ V)",
+			Description: "WCAG 2.2 AA accessibility standards and keyboard navigation guarantees for LXV Inc.",
+			SchemaType:  "WebPage",
 		},
 	}
 
-	today := time.Now().UTC().Format("2006-01-02")
+	const sitemapLastMod = "2026-12-12"
+	cleanOrigin := strings.TrimRight(primaryOrigin, "/")
+	buildEntry := func(routePath, changeFreq, priority string, images ...string) seo.SitemapEntry {
+		loc := cleanOrigin + routePath
+		return seo.SitemapEntry{
+			Loc:        loc,
+			LastMod:    sitemapLastMod,
+			ChangeFreq: changeFreq,
+			Priority:   priority,
+			Alternates: []seo.SitemapAlternate{
+				{HrefLang: "en-CA", Href: loc},
+				{HrefLang: "de-DE", Href: loc + "?lang=de"},
+				{HrefLang: "es-ES", Href: loc + "?lang=es"},
+				{HrefLang: "fr-CA", Href: loc + "?lang=fr"},
+				{HrefLang: "x-default", Href: loc},
+			},
+			Images: images,
+		}
+	}
+
 	sitemapEntries := []seo.SitemapEntry{
-		{Loc: primaryOrigin + "/", LastMod: today, ChangeFreq: "weekly", Priority: "1.0"},
-		{Loc: primaryOrigin + "/l/architecture", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
-		{Loc: primaryOrigin + "/l/benchmarks", LastMod: today, ChangeFreq: "weekly", Priority: "0.8"},
-		{Loc: primaryOrigin + "/l/lead-studio", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
+		buildEntry(
+			"/",
+			"weekly",
+			"1.0",
+			cleanOrigin+"/assets/hero_sovereign_architecture_1795349681508-1376w.webp",
+			cleanOrigin+"/assets/bento_local_inference_1795349680667-1376w.webp",
+			cleanOrigin+"/assets/enterprise_vault_studio_1795357996046-1376w.webp",
+		),
+		buildEntry("/platform", "weekly", "0.9"),
+		buildEntry("/pricing", "weekly", "0.9"),
+		buildEntry("/compute", "weekly", "0.9", cleanOrigin+"/assets/bento_local_inference_1795349680667-1376w.webp"),
+		buildEntry("/power", "weekly", "0.9", cleanOrigin+"/assets/hero_sovereign_architecture_1795349681508-1376w.webp"),
+		buildEntry("/defense", "weekly", "0.9", cleanOrigin+"/assets/enterprise_vault_studio_1795357996046-1376w.webp"),
+		buildEntry("/materials", "weekly", "0.9"),
+		buildEntry("/l/architecture", "weekly", "0.8", cleanOrigin+"/assets/bento_local_inference_1795349680667-1376w.webp"),
+		buildEntry("/l/benchmarks", "weekly", "0.8"),
+		buildEntry("/l/lead-studio", "weekly", "0.8", cleanOrigin+"/assets/enterprise_vault_studio_1795357996046-1376w.webp"),
+		buildEntry("/sitemap", "weekly", "0.6"),
+		buildEntry("/legal/privacy", "monthly", "0.5"),
+		buildEntry("/legal/terms", "monthly", "0.5"),
+		buildEntry("/legal/cookies", "monthly", "0.4"),
+		buildEntry("/legal/dpa", "monthly", "0.5"),
+		buildEntry("/legal/accessibility", "monthly", "0.4"),
 	}
 
 	sitemapStore, err := seo.NewSitemapStore(primaryOrigin, sitemapEntries)
@@ -128,13 +249,19 @@ func main() {
 		Canonical: canonical,
 		Sitemap:   sitemapStore,
 		EarlyHints: []string{
-			"</assets/hero.jpg>; rel=preload; as=image; fetchpriority=high",
-			"</assets/main.js>; rel=modulepreload",
+			"</assets/hero_sovereign_architecture_1795349681508-1376w.webp>; rel=preload; as=image; fetchpriority=high",
 		},
 		AllowedSlug: map[string]struct{}{
 			"architecture": {},
 			"benchmarks":   {},
 			"lead-studio":  {},
+		},
+		AllowedLegal: map[string]struct{}{
+			"privacy":       {},
+			"terms":         {},
+			"cookies":       {},
+			"dpa":           {},
+			"accessibility": {},
 		},
 		Logger: logger,
 	})

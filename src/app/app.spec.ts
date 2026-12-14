@@ -8,7 +8,12 @@ import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
 import { routes } from './app.routes';
+import { ComputeLedger } from './components/compute-ledger';
+import { CookieConsentBar } from './components/cookie-consent-bar';
+import { DefenseDossier } from './components/defense-dossier';
 import { LeadCapture } from './components/lead-capture';
+import { PlatformPillar } from './components/platform-pillar';
+import { PricingEstimator } from './components/pricing-estimator';
 import { ConsentService } from './core/consent.service';
 import {
   LandingRouteAndStateStore,
@@ -55,7 +60,7 @@ describe('Enterprise SSR App, SEO/JSON-LD, Consent & LeadCapture (Zoneless)', ()
     );
 
     await TestBed.configureTestingModule({
-      imports: [App, LeadCapture],
+      imports: [App, LeadCapture, CookieConsentBar],
       providers: [
         provideRouter(routes),
         provideClientHydration(withIncrementalHydration(), withEventReplay()),
@@ -98,7 +103,7 @@ describe('Enterprise SSR App, SEO/JSON-LD, Consent & LeadCapture (Zoneless)', ()
       email: 'invalid-email',
       company: 'Alberta Infrastructure Partners',
       roleTitle: 'VP Infrastructure',
-      serviceScope: 'Sovereign AI Compute & Data Residency',
+      serviceScope: 'Canadian Bare-Metal Compute & Data Residency',
       budget: 'Pilot / Feasibility Briefing',
       message: 'Requesting executive briefing under NDA.',
       consentAccepted: false,
@@ -122,9 +127,9 @@ describe('Enterprise SSR App, SEO/JSON-LD, Consent & LeadCapture (Zoneless)', ()
       email: 'elena@company.ca',
       company: 'Alberta Infrastructure Partners',
       roleTitle: 'VP Infrastructure',
-      serviceScope: 'Sovereign AI Compute & Data Residency',
+      serviceScope: 'Canadian Bare-Metal Compute & Data Residency',
       budget: '$1M – $5M Node Deployment',
-      message: 'Evaluating Canadian sovereign compute capacity.',
+      message: 'Evaluating Canadian bare-metal compute custody.',
       consentAccepted: true,
     });
 
@@ -134,7 +139,7 @@ describe('Enterprise SSR App, SEO/JSON-LD, Consent & LeadCapture (Zoneless)', ()
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Consultation Request Confirmed');
     expect(text).toContain('inq_test_991');
-    expect(text).toContain('Sovereign AI Compute & Data Residency');
+    expect(text).toContain('Canadian Bare-Metal Compute & Data Residency');
   });
 
   it('TEST-004: resumes Signal graph from Go-injected partialResumeBin inside #ng-state', () => {
@@ -178,12 +183,13 @@ describe('Enterprise SSR App, SEO/JSON-LD, Consent & LeadCapture (Zoneless)', ()
     }
   });
 
-  it('TEST-005: orchestrates dynamic SEO metadata and multi-entity Schema.org JSON-LD graph', () => {
+  it('TEST-005: orchestrates dynamic SEO metadata, route-scoped Schema.org JSON-LD, and 404 noindex', () => {
     const seo = TestBed.inject(SeoMetaService);
     const structured = TestBed.inject(StructuredDataService);
     const locale = TestBed.inject(LocaleStore);
     expect(locale.activeLocale()).toBe('en');
 
+    // Legal routes should NOT emit FAQPage rich results
     seo.updateForPath('/legal/dpa');
     structured.renderJsonLdGraph();
 
@@ -191,27 +197,144 @@ describe('Enterprise SSR App, SEO/JSON-LD, Consent & LeadCapture (Zoneless)', ()
     const canonical = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     expect(canonical?.getAttribute('href')).toContain('/legal/dpa');
 
-    const jsonLdEl = document.head.querySelector('#schema-org-graph');
-    expect(jsonLdEl).not.toBeNull();
-    const graph = JSON.parse(jsonLdEl?.textContent ?? '{}') as {
+    const dpaJsonLdEl = document.head.querySelector('#schema-org-graph');
+    expect(dpaJsonLdEl).not.toBeNull();
+    const dpaGraph = JSON.parse(dpaJsonLdEl?.textContent ?? '{}') as {
       '@graph': { '@type': string }[];
     };
-    const types = graph['@graph'].map((node) => node['@type']);
-    expect(types).toContain('Organization');
-    expect(types).toContain('ProfessionalService');
-    expect(types).toContain('LocalBusiness');
-    expect(types).toContain('BreadcrumbList');
-    expect(types).toContain('FAQPage');
+    const dpaTypes = dpaGraph['@graph'].map((node) => node['@type']);
+    expect(dpaTypes).toContain('Organization');
+    expect(dpaTypes).toContain('ProfessionalService');
+    expect(dpaTypes).toContain('LocalBusiness');
+    expect(dpaTypes).toContain('BreadcrumbList');
+    expect(dpaTypes).not.toContain('FAQPage');
+
+    // Landing home route emits FAQPage + SpeakableSpecification
+    seo.updateForPath('/');
+    structured.renderJsonLdGraph();
+    const homeGraph = JSON.parse(
+      document.head.querySelector('#schema-org-graph')?.textContent ?? '{}',
+    ) as { '@graph': { '@type': string }[] };
+    const homeTypes = homeGraph['@graph'].map((node) => node['@type']);
+    expect(homeTypes).toContain('FAQPage');
+
+    // 404 / not-found removes canonical/hreflang links and enforces noindex, nofollow
+    seo.updateForPath('/unknown-route');
+    structured.renderJsonLdGraph();
+    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(document.head.querySelectorAll('link[rel="alternate"]').length).toBe(0);
+    const robotsMeta = document.head.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    expect(robotsMeta?.content).toBe('noindex, nofollow');
   });
 
-  it('TEST-006: manages granular GDPR/CCPA consent signals cleanly', () => {
+  it('TEST-006: gates consent notice strictly to EU/EEA visitors and manages Storage Ledger state', () => {
+    const fixture = TestBed.createComponent(CookieConsentBar);
     const consent = TestBed.inject(ConsentService);
-    expect(consent.preferences().essential).toBe(true);
+
+    // Clear prior storage & force non-EU Canadian posture
+    window.localStorage.removeItem('sovereign.consentPreferences.v1');
+    consent.preferences.set({
+      essential: true,
+      analytics: false,
+      aiTelemetry: false,
+      decided: false,
+      updatedAt: null,
+    });
+    consent.applyJurisdictionSignals({
+      headers: { 'cf-ipcountry': 'CA' },
+      timeZone: 'America/Edmonton',
+    });
+    fixture.detectChanges();
+
+    expect(consent.shouldShowBanner()).toBe(false);
+    expect((fixture.nativeElement as HTMLElement).querySelector('aside[role="region"]')).toBeNull();
+
+    // Activate EU/EEA visitor signal -> non-intrusive Verdigris ePrivacy notice renders
+    consent.applyJurisdictionSignals({
+      headers: { 'cf-ipcountry': 'DE', 'sec-gpc': '1' },
+      timeZone: 'Europe/Berlin',
+    });
+    fixture.detectChanges();
+
+    expect(consent.shouldShowBanner()).toBe(true);
+    const bannerEl = (fixture.nativeElement as HTMLElement).querySelector('aside[role="region"]');
+    expect(bannerEl).not.toBeNull();
+    expect(bannerEl?.textContent).toContain('Zero Third-Party Trackers');
+    expect(bannerEl?.textContent).toContain('DE');
+
+    // Open Storage & Custody Ledger modal and inspect key inventory
+    consent.openPreferences();
+    fixture.detectChanges();
+    const dialogEl = (fixture.nativeElement as HTMLElement).querySelector('div[role="dialog"]');
+    expect(dialogEl).not.toBeNull();
+    expect(dialogEl?.textContent).toContain('sovereign.consentPreferences.v1');
+    expect(dialogEl?.textContent).toContain('lxv_lang');
+
     consent.saveCustom(true, false);
+    fixture.detectChanges();
     expect(consent.preferences().decided).toBe(true);
     expect(consent.preferences().analytics).toBe(true);
     expect(consent.preferences().aiTelemetry).toBe(false);
+    expect(consent.shouldShowBanner()).toBe(false);
+
     consent.rejectOptional();
     expect(consent.preferences().analytics).toBe(false);
+  });
+
+  it('TEST-007: resolves all 6 dedicated commercial pillar SEO metadata and route-scoped TechArticle graphs', () => {
+    const seo = TestBed.inject(SeoMetaService);
+    const structured = TestBed.inject(StructuredDataService);
+
+    for (const path of ['/platform', '/pricing', '/compute', '/power', '/defense', '/materials']) {
+      seo.updateForPath(path);
+      structured.renderJsonLdGraph();
+
+      const canonical = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+      expect(canonical?.getAttribute('href')).toContain(path);
+      const robotsMeta = document.head.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+      expect(robotsMeta?.content).toContain('index, follow');
+
+      const graph = JSON.parse(
+        document.head.querySelector('#schema-org-graph')?.textContent ?? '{}',
+      ) as { '@graph': { '@type': string }[] };
+      const types = graph['@graph'].map((n) => n['@type']);
+      expect(types).not.toContain('FAQPage');
+      if (path === '/compute' || path === '/power' || path === '/defense' || path === '/materials') {
+        expect(types).toContain('TechArticle');
+      }
+    }
+  });
+
+  it('TEST-008: verifies interactive anti-cringe calculators (Lock & Fix, Pricing Estimator, Compute Egress, Defense Fleet)', () => {
+    const platformFixture = TestBed.createComponent(PlatformPillar);
+    platformFixture.detectChanges();
+    expect(platformFixture.componentInstance.quarantined()).toBe(false);
+    platformFixture.componentInstance.activateLockAndFix();
+    platformFixture.detectChanges();
+    expect(platformFixture.componentInstance.quarantined()).toBe(true);
+    expect((platformFixture.nativeElement as HTMLElement).textContent).toContain('Quarantine Active');
+
+    const pricingFixture = TestBed.createComponent(PricingEstimator);
+    pricingFixture.detectChanges();
+    pricingFixture.componentInstance.estimatorForm.setValue({
+      staffCount: 20,
+      seatRent: 120,
+      hardCap: 400,
+    });
+    expect(pricingFixture.componentInstance.legacyMonthlyCost()).toBe(2400);
+    expect(pricingFixture.componentInstance.annualHeadcountBleed()).toBe(28800);
+    expect(pricingFixture.componentInstance.monthlyCapSavings()).toBe(2000);
+
+    const computeFixture = TestBed.createComponent(ComputeLedger);
+    computeFixture.detectChanges();
+    computeFixture.componentInstance.selectVolume(100);
+    expect(computeFixture.componentInstance.activeScenario().hyperscalerAnnualUsd).toBe(108000);
+    expect(computeFixture.componentInstance.activeScenario().lxvMonthlyCad).toBe(0);
+
+    const defenseFixture = TestBed.createComponent(DefenseDossier);
+    defenseFixture.detectChanges();
+    defenseFixture.componentInstance.setMultiplier(2);
+    expect(defenseFixture.componentInstance.fleetCount()).toBe(16);
+    expect((defenseFixture.nativeElement as HTMLElement).textContent).toContain('Helicopter (Right Tool for Vertical Hoist)');
   });
 });

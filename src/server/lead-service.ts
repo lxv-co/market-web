@@ -334,7 +334,7 @@ export function buildDeterministicAnalysis(
     score >= 80 ? 'High' : score >= 62 ? 'Medium' : 'Exploratory';
 
   const orgLabel = lead.company || 'your organization';
-  const scopeLabel = lead.serviceScope || 'Sovereign AI Compute & Data Residency';
+  const scopeLabel = lead.serviceScope || 'Canadian Bare-Metal Compute & Data Residency';
   const timelineNote = lead.timeline ? ` with a target horizon of ${lead.timeline}` : '';
   const ndaAction = lead.needsNda ? ' Prepare mutual NDA prior to executive briefing.' : '';
   const ndaClientNote = lead.needsNda
@@ -397,7 +397,7 @@ function buildLeadPrompt(lead: LeadPayload): string {
     `Email: ${lead.email}`,
     `Company: ${lead.company || 'Not specified'}`,
     `Role: ${lead.roleTitle || 'Not specified'}`,
-    `Partnership Track: ${lead.serviceScope || 'Sovereign AI Compute & Data Residency'}`,
+    `Partnership Track: ${lead.serviceScope || 'Canadian Bare-Metal Compute & Data Residency'}`,
     `Engagement Scale: ${lead.budget || 'Not specified'}`,
     `Timeline: ${lead.timeline || '1–3 Months'}`,
     `Mutual NDA Requested: ${lead.needsNda ? 'Yes' : 'No'}`,
@@ -595,7 +595,7 @@ function createLeadJsonValidator(options: { requireConsent: boolean; requireMess
     const company = sanitizeField(body['company'], 140);
     const roleTitle = sanitizeField(body['roleTitle'], 100);
     const serviceScope =
-      sanitizeField(body['serviceScope'], 160) || 'Sovereign AI Compute & Data Residency';
+      sanitizeField(body['serviceScope'], 160) || 'Canadian Bare-Metal Compute & Data Residency';
     const budget = sanitizeField(body['budget'], 80) || 'Unspecified';
     const timeline = sanitizeField(body['timeline'], 80) || '1–3 Months';
     const needsNda = body['needsNda'] === true;

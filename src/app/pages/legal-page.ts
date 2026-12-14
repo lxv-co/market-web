@@ -42,7 +42,7 @@ const VALID_SLUGS: LegalDocSlug[] = ['privacy', 'terms', 'cookies', 'dpa', 'acce
               (click)="consent.openPreferences()"
               class="px-4 py-2 rounded-lg bg-[#3EB991] hover:bg-[#34a37f] text-[#0D0E12] text-xs font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
-              <app-tabler-icon name="cookie" [size]="16" />
+              <app-tabler-icon name="shield-lock" [size]="16" />
               <span>{{ localeStore.bundle().cookieConsent.managePreferences }}</span>
             </button>
           </div>
@@ -67,7 +67,7 @@ const VALID_SLUGS: LegalDocSlug[] = ['privacy', 'terms', 'cookies', 'dpa', 'acce
       <section class="roman-glass rounded-xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div class="space-y-1.5">
           <div class="text-xs font-medium text-[#20B2AA]">
-            Corporate Governance &amp; Privacy Office
+            {{ localeStore.bundle().legalPage.governanceLabel }}
           </div>
           <div class="font-heading text-base font-semibold text-[#F5FFFA]">
             {{ localeStore.bundle().organization.legalName }}
@@ -90,7 +90,7 @@ const VALID_SLUGS: LegalDocSlug[] = ['privacy', 'terms', 'cookies', 'dpa', 'acce
       <!-- Legal Framework Cross-Navigation -->
       <nav aria-label="Legal documents" class="roman-glass rounded-xl p-6 space-y-3">
         <h2 class="font-heading text-sm font-semibold text-[#F5FFFA]">
-          Enterprise Governance &amp; Legal Framework
+          {{ localeStore.bundle().legalPage.frameworkHeading }}
         </h2>
         <div class="flex flex-wrap gap-3 text-xs">
           @for (item of allLegalDocs(); track item.slug) {

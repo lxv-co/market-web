@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "LXV Inc. Platform",
+  "name": "LXV Inc. (Λ Ξ V)",
   "short_name": "LXV Inc.",
-  "description": "Zoneless Angular SSR enterprise boilerplate with LibSQL localization and structured Schema.org discovery.",
+  "description": "LXV Inc. (Λ Ξ V | Defense | Energy | Compute) — Alberta deep-technology, closed-loop baseload power, sovereign Canadian AI compute, and critical minerals infrastructure.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

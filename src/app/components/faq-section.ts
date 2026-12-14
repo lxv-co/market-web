@@ -50,15 +50,14 @@ import { TablerIcon } from './tabler-icon';
                   />
                 </button>
               </dt>
-              @if (isOpen(item.id)) {
-                <dd
-                  [id]="'faq-ans-' + item.id"
-                  [attr.aria-labelledby]="'faq-btn-' + item.id"
-                  class="px-6 pb-6 pt-1 text-sm text-[#CFD2DC] font-light leading-relaxed border-t border-white/10"
-                >
-                  {{ item.answer }}
-                </dd>
-              }
+              <dd
+                [id]="'faq-ans-' + item.id"
+                [attr.aria-labelledby]="'faq-btn-' + item.id"
+                [hidden]="!isOpen(item.id)"
+                class="px-6 pb-6 pt-1 text-sm text-[#CFD2DC] font-light leading-relaxed border-t border-white/10"
+              >
+                {{ item.answer }}
+              </dd>
             </div>
           }
         </dl>
@@ -66,17 +65,17 @@ import { TablerIcon } from './tabler-icon';
         <div class="roman-glass rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1">
             <div class="font-heading text-base font-semibold text-[#F5FFFA]">
-              Require site-level filings, hydrogeological context, or commercial terms?
+              {{ localeStore.bundle().faq.ndaCtaTitle }}
             </div>
             <p class="text-xs text-[#8C94A8]">
-              Qualified counterparties may request mutual-NDA access to our Calgary diligence data room.
+              {{ localeStore.bundle().faq.ndaCtaBody }}
             </p>
           </div>
           <a
             href="#agent-studio"
             class="px-4 py-2.5 rounded-lg border border-[#3EB991]/50 text-xs font-medium text-[#3EB991] hover:bg-[#3EB991]/10 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
-            <span>Request NDA Data Room</span>
+            <span>{{ localeStore.bundle().faq.ndaCtaButton }}</span>
             <app-tabler-icon name="arrow-right" [size]="14" />
           </a>
         </div>

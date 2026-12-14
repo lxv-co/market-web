@@ -13,13 +13,6 @@ import { InquiryStatusLookup, LeadBotService } from '../core/lead-bot.service';
 import { LocaleStore } from '../core/locale.store';
 import { TablerIcon } from './tabler-icon';
 
-const TIMELINE_OPTIONS = [
-  'Immediate (< 30 days)',
-  '1–3 Months',
-  '3–6 Months',
-  'Exploratory',
-] as const;
-
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function trimmedMinLengthValidator(minLen: number): ValidatorFn {
@@ -100,7 +93,7 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
             @if (botService.selectedTrack(); as selectedScope) {
               <div class="rounded-xl border border-[#3EB991]/35 bg-[#3EB991]/10 px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
                 <div class="text-[#F5FFFA] truncate">
-                  <span class="text-[#3EB991] font-medium">Selected Track:</span>
+                  <span class="text-[#3EB991] font-medium">{{ localeStore.bundle().contact.selectedTrackLabel }}</span>
                   <span class="ml-1.5">{{ selectedScope }}</span>
                 </div>
                 <button
@@ -108,7 +101,7 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
                   (click)="goToStep(2)"
                   class="text-[#20B2AA] hover:underline shrink-0 cursor-pointer"
                 >
-                  Scope
+                  {{ localeStore.bundle().contact.scopeLinkLabel }}
                 </button>
               </div>
             }
@@ -120,9 +113,9 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
               >
                 <app-tabler-icon name="alert-triangle" [size]="18" iconClass="text-[#ffb4ab] mt-0.5 shrink-0" />
                 <div class="space-y-1">
-                  <div class="text-sm font-medium text-[#ffdad6]">Unable to submit inquiry</div>
+                  <div class="text-sm font-medium text-[#ffdad6]">{{ localeStore.bundle().contact.submitErrorTitle }}</div>
                   <p class="text-xs text-[#ffdad6]/85">
-                    {{ botService.errorMessage() }} You can also reach us directly at {{ localeStore.bundle().organization.email }}.
+                    {{ botService.errorMessage() }} {{ localeStore.bundle().contact.submitErrorSuffix }} {{ localeStore.bundle().organization.email }}.
                   </p>
                 </div>
               </div>
@@ -274,7 +267,7 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
                     <div class="space-y-1.5">
                       <label for="leadRole" class="flex items-center justify-between text-xs text-[#CFD2DC] font-medium">
                         <span>{{ localeStore.bundle().contact.roleLabel }}</span>
-                        <span class="text-[11px] text-[#8C94A8] font-normal">Optional</span>
+                        <span class="text-[11px] text-[#8C94A8] font-normal">{{ localeStore.bundle().contact.optionalLabel }}</span>
                       </label>
                       <input
                         id="leadRole"
@@ -290,7 +283,7 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
 
                   <div class="flex items-center justify-between gap-4 pt-2 border-t border-white/10">
                     <span class="text-xs text-[#8C94A8]">
-                      Required fields marked with <span class="text-[#3EB991]">*</span>
+                      {{ localeStore.bundle().contact.requiredHint }} <span class="text-[#3EB991]">*</span>
                     </span>
                     <button
                       type="button"
@@ -350,24 +343,24 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
 
                   <div class="space-y-2">
                     <span class="block text-xs text-[#CFD2DC] font-medium">
-                      Target Timeline
+                      {{ localeStore.bundle().contact.targetTimelineLabel }}
                     </span>
                     <div class="grid grid-cols-2 gap-2.5">
-                      @for (horizon of timelineOptions; track horizon) {
+                      @for (horizon of localeStore.bundle().contact.timelineOptions; track horizon) {
                         <button
                           type="button"
                           (click)="selectedTimeline.set(horizon)"
                           class="py-2.5 px-3.5 rounded-xl border text-xs font-medium text-left transition-colors cursor-pointer flex items-center justify-between gap-2"
-                          [class.bg-[#3EB991]/15]="selectedTimeline() === horizon"
-                          [class.border-[#3EB991]]="selectedTimeline() === horizon"
-                          [class.text-[#F5FFFA]]="selectedTimeline() === horizon"
-                          [class.border-white/10]="selectedTimeline() !== horizon"
-                          [class.bg-[#0D0E12]/50]="selectedTimeline() !== horizon"
-                          [class.text-[#8C94A8]]="selectedTimeline() !== horizon"
-                          [class.hover:text-[#F5FFFA]]="selectedTimeline() !== horizon"
+                          [class.bg-[#3EB991]/15]="activeTimeline() === horizon"
+                          [class.border-[#3EB991]]="activeTimeline() === horizon"
+                          [class.text-[#F5FFFA]]="activeTimeline() === horizon"
+                          [class.border-white/10]="activeTimeline() !== horizon"
+                          [class.bg-[#0D0E12]/50]="activeTimeline() !== horizon"
+                          [class.text-[#8C94A8]]="activeTimeline() !== horizon"
+                          [class.hover:text-[#F5FFFA]]="activeTimeline() !== horizon"
                         >
                           <span>{{ horizon }}</span>
-                          @if (selectedTimeline() === horizon) {
+                          @if (activeTimeline() === horizon) {
                             <app-tabler-icon name="check" [size]="14" iconClass="text-[#3EB991] shrink-0" />
                           }
                         </button>
@@ -383,7 +376,7 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
                       class="mt-0.5 h-4 w-4 accent-[#3EB991] cursor-pointer shrink-0 rounded"
                     />
                     <span class="text-xs text-[#CFD2DC] leading-relaxed">
-                      Request a mutual NDA &amp; confidential technical data-room access prior to diligence
+                      {{ localeStore.bundle().contact.ndaRequestLabel }}
                     </span>
                   </label>
 
@@ -416,9 +409,9 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
                         {{ leadForm.controls.name.value }} · {{ leadForm.controls.company.value }}
                       </div>
                       <div class="text-[#8C94A8]">
-                        {{ leadForm.controls.serviceScope.value }} · {{ leadForm.controls.budget.value }} · {{ selectedTimeline() }}
+                        {{ leadForm.controls.serviceScope.value }} · {{ leadForm.controls.budget.value }} · {{ activeTimeline() }}
                         @if (needsNda()) {
-                          <span> · Mutual NDA</span>
+                          <span> · {{ localeStore.bundle().contact.receiptLabels.nda }}</span>
                         }
                       </div>
                     </div>
@@ -427,7 +420,7 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
                       (click)="currentStep.set(2)"
                       class="text-xs text-[#20B2AA] hover:underline shrink-0 cursor-pointer"
                     >
-                      Edit
+                      {{ localeStore.bundle().contact.editLabel }}
                     </button>
                   </div>
 
@@ -446,7 +439,7 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
                       maxlength="2000"
                       rows="4"
                       [attr.aria-invalid]="isFieldInvalid('message')"
-                      placeholder="Share your compute, mineral offtake, capital, or regional partnership goals and diligence timeline."
+                      [placeholder]="localeStore.bundle().contact.messagePlaceholder"
                       class="w-full bg-[#0D0E12]/85 border rounded-xl px-3.5 py-2.5 text-sm text-[#F5FFFA] placeholder:text-[#8C94A8]/45 focus:outline-none focus:ring-2 focus:ring-[#3EB991]/20 resize-none transition-colors"
                       [class.border-[#ffb4ab]]="isFieldInvalid('message')"
                       [class.border-[#8C94A8]/30]="!isFieldInvalid('message')"
@@ -455,7 +448,7 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
                     @if (isFieldInvalid('message')) {
                       <p role="alert" class="text-xs text-[#ffb4ab] flex items-center gap-1.5">
                         <app-tabler-icon name="alert-triangle" [size]="13" iconClass="shrink-0" />
-                        <span>Please share a brief overview of your project.</span>
+                        <span>{{ localeStore.bundle().contact.messageError }}</span>
                       </p>
                     }
                   </div>
@@ -473,13 +466,13 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
                       </a>
                       ·
                       <a routerLink="/legal/terms" class="text-[#20B2AA] hover:underline">
-                        Terms
+                        {{ localeStore.bundle().contact.termsLabel }}
                       </a>
                     </span>
                   </label>
                   @if (leadForm.controls.consentAccepted.touched && leadForm.controls.consentAccepted.invalid) {
                     <p role="alert" class="text-xs text-[#ffb4ab]">
-                      Privacy consent is required to submit this consultation request.
+                      {{ localeStore.bundle().contact.consentError }}
                     </p>
                   }
 
@@ -491,7 +484,7 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
                       class="mt-0.5 h-4 w-4 accent-[#20B2AA] cursor-pointer shrink-0 rounded"
                     />
                     <span class="text-[11px] text-[#8C94A8] leading-relaxed">
-                      Optional (CASL): Send me periodic milestone updates on the Alberta pilot program. You may withdraw consent at any time.
+                      {{ localeStore.bundle().contact.caslOptInLabel }}
                     </span>
                   </label>
 
@@ -554,7 +547,7 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
                             (click)="copyReferenceId(confirmation.receiptId)"
                             class="px-2 py-0.5 rounded-lg border border-white/15 text-[11px] text-[#CFD2DC] hover:text-[#F5FFFA] hover:bg-white/5 transition-colors cursor-pointer"
                           >
-                            {{ copiedReceiptId() ? 'Copied' : 'Copy ID' }}
+                            {{ copiedReceiptId() ? localeStore.bundle().contact.copiedLabel : localeStore.bundle().contact.copyIdLabel }}
                           </button>
                         </div>
                       }
@@ -569,35 +562,35 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
                 <!-- Submitted Details Summary Grid -->
                 <div class="grid grid-cols-2 gap-3 text-xs">
                   <div class="rounded-xl bg-[#0D0E12]/75 border border-white/10 p-3 space-y-1">
-                    <div class="text-[#8C94A8]">Engagement Scope</div>
+                    <div class="text-[#8C94A8]">{{ localeStore.bundle().contact.receiptLabels.scope }}</div>
                     <div class="text-[#F5FFFA] font-medium truncate">
-                      {{ confirmation.serviceScope || 'Enterprise Architecture' }}
+                      {{ confirmation.serviceScope || localeStore.bundle().contact.serviceScopes[0] }}
                     </div>
                   </div>
                   <div class="rounded-xl bg-[#0D0E12]/75 border border-white/10 p-3 space-y-1">
-                    <div class="text-[#8C94A8]">Budget Tier</div>
+                    <div class="text-[#8C94A8]">{{ localeStore.bundle().contact.receiptLabels.budget }}</div>
                     <div class="text-[#F5FFFA] font-medium">
-                      {{ confirmation.budget || 'Unspecified' }}
+                      {{ confirmation.budget || localeStore.bundle().contact.budgetTiers[0] }}
                     </div>
                   </div>
                   <div class="rounded-xl bg-[#0D0E12]/75 border border-white/10 p-3 space-y-1">
-                    <div class="text-[#8C94A8]">Target Timeline</div>
+                    <div class="text-[#8C94A8]">{{ localeStore.bundle().contact.receiptLabels.timeline }}</div>
                     <div class="text-[#F5FFFA] font-medium">
-                      {{ confirmation.timeline || '1–3 Months' }}
+                      {{ confirmation.timeline || activeTimeline() }}
                     </div>
                   </div>
                   <div class="rounded-xl bg-[#0D0E12]/75 border border-white/10 p-3 space-y-1">
-                    <div class="text-[#8C94A8]">Mutual NDA</div>
+                    <div class="text-[#8C94A8]">{{ localeStore.bundle().contact.receiptLabels.nda }}</div>
                     <div class="text-[#F5FFFA] font-medium">
-                      {{ confirmation.needsNda ? 'Requested' : 'Standard Review' }}
+                      {{ confirmation.needsNda ? localeStore.bundle().contact.receiptLabels.ndaRequested : localeStore.bundle().contact.receiptLabels.standardReview }}
                     </div>
                   </div>
                 </div>
 
                 <div class="rounded-xl bg-[#0D0E12]/75 border border-white/10 p-4 space-y-2 text-xs text-[#8C94A8]">
-                  <div class="font-medium text-[#F5FFFA]">Next Steps</div>
+                  <div class="font-medium text-[#F5FFFA]">{{ localeStore.bundle().contact.receiptLabels.nextStepsTitle }}</div>
                   <p class="leading-relaxed">
-                    Save your Reference ID above to check consultation status anytime. A principal solutions architect will follow up within one business day.
+                    {{ localeStore.bundle().contact.receiptLabels.nextStepsBody }}
                   </p>
                 </div>
 
@@ -607,56 +600,46 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
                   class="py-2.5 px-4 rounded-xl border border-white/15 text-xs text-[#CFD2DC] hover:text-[#F5FFFA] hover:bg-white/5 transition-colors inline-flex items-center gap-2 cursor-pointer"
                 >
                   <app-tabler-icon name="refresh" [size]="14" />
-                  <span>Submit Another Inquiry</span>
+                  <span>{{ localeStore.bundle().contact.receiptLabels.submitAnother }}</span>
                 </button>
               </div>
             } @else {
               <div class="space-y-6">
                 <div class="space-y-1.5 border-b border-white/10 pb-5">
                   <h3 class="font-heading text-lg font-semibold text-[#F5FFFA]">
-                    How Diligence &amp; Briefings Work
+                    {{ localeStore.bundle().contact.diligenceGuide.heading }}
                   </h3>
                   <p class="text-xs text-[#8C94A8] leading-relaxed">
-                    Every briefing request is reviewed directly by our Calgary executive and technical team—never routed blindly.
+                    {{ localeStore.bundle().contact.diligenceGuide.subheading }}
                   </p>
                 </div>
 
                 <ol class="space-y-5">
-                  <li class="flex items-start gap-3.5">
-                    <span class="w-7 h-7 rounded-lg bg-[#3EB991]/15 border border-[#3EB991]/35 text-xs font-mono font-semibold text-[#3EB991] flex items-center justify-center shrink-0">
-                      01
-                    </span>
-                    <div class="space-y-1">
-                      <div class="text-sm font-medium text-[#F5FFFA]">Track Alignment &amp; Scope Review</div>
-                      <p class="text-xs text-[#8C94A8] leading-relaxed">
-                        We match your inquiry to the appropriate commercial lead—AI compute residency, mineral offtake, capital, or municipal partnerships.
-                      </p>
-                    </div>
-                  </li>
-
-                  <li class="flex items-start gap-3.5">
-                    <span class="w-7 h-7 rounded-lg bg-[#20B2AA]/15 border border-[#20B2AA]/35 text-xs font-mono font-semibold text-[#20B2AA] flex items-center justify-center shrink-0">
-                      02
-                    </span>
-                    <div class="space-y-1">
-                      <div class="text-sm font-medium text-[#F5FFFA]">Mutual NDA &amp; Confidential Data Room</div>
-                      <p class="text-xs text-[#8C94A8] leading-relaxed">
-                        When requested, we issue a standard mutual NDA prior to sharing site portfolios, engineering tolerances, and regulatory filings.
-                      </p>
-                    </div>
-                  </li>
-
-                  <li class="flex items-start gap-3.5">
-                    <span class="w-7 h-7 rounded-lg bg-[#6A0DAD]/25 border border-[#dfb7ff]/35 text-xs font-mono font-semibold text-[#dfb7ff] flex items-center justify-center shrink-0">
-                      03
-                    </span>
-                    <div class="space-y-1">
-                      <div class="text-sm font-medium text-[#F5FFFA]">Executive Briefing &amp; Pilot Roadmap</div>
-                      <p class="text-xs text-[#8C94A8] leading-relaxed">
-                        Review commercial contracting structures, 180-day pilot validation milestones, and regional deployment schedules with leadership.
-                      </p>
-                    </div>
-                  </li>
+                  @for (step of localeStore.bundle().contact.diligenceGuide.steps; track step.title; let idx = $index) {
+                    <li class="flex items-start gap-3.5">
+                      <span
+                        class="w-7 h-7 rounded-lg text-xs font-mono font-semibold flex items-center justify-center shrink-0"
+                        [class.bg-[#3EB991]/15]="idx === 0"
+                        [class.border]="true"
+                        [class.border-[#3EB991]/35]="idx === 0"
+                        [class.text-[#3EB991]]="idx === 0"
+                        [class.bg-[#20B2AA]/15]="idx === 1"
+                        [class.border-[#20B2AA]/35]="idx === 1"
+                        [class.text-[#20B2AA]]="idx === 1"
+                        [class.bg-[#6A0DAD]/25]="idx >= 2"
+                        [class.border-[#dfb7ff]/35]="idx >= 2"
+                        [class.text-[#dfb7ff]]="idx >= 2"
+                      >
+                        0{{ idx + 1 }}
+                      </span>
+                      <div class="space-y-1">
+                        <div class="text-sm font-medium text-[#F5FFFA]">{{ step.title }}</div>
+                        <p class="text-xs text-[#8C94A8] leading-relaxed">
+                          {{ step.body }}
+                        </p>
+                      </div>
+                    </li>
+                  }
                 </ol>
 
                 <!-- Toggleable Public Consultation Status Lookup -->
@@ -668,7 +651,7 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
                   >
                     <span class="inline-flex items-center gap-2">
                       <app-tabler-icon name="file-text" [size]="15" iconClass="text-[#20B2AA]" />
-                      <span>Track Existing Consultation Request</span>
+                      <span>{{ localeStore.bundle().contact.diligenceGuide.lookupToggle }}</span>
                     </span>
                     <app-tabler-icon
                       name="chevron-down"
@@ -688,15 +671,15 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
                         <input
                           type="text"
                           formControlName="id"
-                          placeholder="Reference ID (inq_...)"
-                          aria-label="Consultation Reference ID"
+                          [placeholder]="localeStore.bundle().contact.diligenceGuide.lookupIdPlaceholder"
+                          [attr.aria-label]="localeStore.bundle().contact.diligenceGuide.lookupIdPlaceholder"
                           class="w-full bg-[#12141A] border border-[#8C94A8]/30 rounded-lg px-3 py-2 text-xs text-[#F5FFFA] placeholder:text-[#8C94A8]/45 focus:outline-none focus:border-[#3EB991]"
                         />
                         <input
                           type="email"
                           formControlName="email"
-                          placeholder="Work email used at submission"
-                          aria-label="Work email used at submission"
+                          [placeholder]="localeStore.bundle().contact.diligenceGuide.lookupEmailPlaceholder"
+                          [attr.aria-label]="localeStore.bundle().contact.diligenceGuide.lookupEmailPlaceholder"
                           class="w-full bg-[#12141A] border border-[#8C94A8]/30 rounded-lg px-3 py-2 text-xs text-[#F5FFFA] placeholder:text-[#8C94A8]/45 focus:outline-none focus:border-[#3EB991]"
                         />
                       </div>
@@ -707,7 +690,7 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
                           [disabled]="lookupForm.invalid || lookupLoading()"
                           class="py-2 px-4 rounded-lg bg-white/10 hover:bg-white/15 disabled:opacity-50 text-xs font-medium text-[#F5FFFA] transition-colors cursor-pointer"
                         >
-                          {{ lookupLoading() ? 'Checking...' : 'Check Status' }}
+                          {{ lookupLoading() ? localeStore.bundle().contact.diligenceGuide.lookupChecking : localeStore.bundle().contact.diligenceGuide.lookupCheckBtn }}
                         </button>
                         @if (lookupError()) {
                           <span class="text-xs text-[#ffb4ab]">{{ lookupError() }}</span>
@@ -717,15 +700,15 @@ function trimmedMinLengthValidator(minLen: number): ValidatorFn {
                       @if (lookupResult(); as found) {
                         <div class="pt-3 border-t border-white/10 grid grid-cols-2 gap-2 text-xs">
                           <div>
-                            <span class="text-[#8C94A8]">Status:</span>
+                            <span class="text-[#8C94A8]">{{ localeStore.bundle().contact.diligenceGuide.lookupStatusLabel }}</span>
                             <span class="ml-1.5 font-medium text-[#3EB991] uppercase">{{ found.status }}</span>
                           </div>
                           <div>
-                            <span class="text-[#8C94A8]">Timeline:</span>
+                            <span class="text-[#8C94A8]">{{ localeStore.bundle().contact.diligenceGuide.lookupTimelineLabel }}</span>
                             <span class="ml-1.5 text-[#F5FFFA]">{{ found.timeline }}</span>
                           </div>
                           <div class="col-span-2 truncate">
-                            <span class="text-[#8C94A8]">Scope:</span>
+                            <span class="text-[#8C94A8]">{{ localeStore.bundle().contact.diligenceGuide.lookupScopeLabel }}</span>
                             <span class="ml-1.5 text-[#F5FFFA]">{{ found.serviceScope }}</span>
                           </div>
                         </div>
@@ -763,9 +746,14 @@ export class LeadCapture {
   readonly botService = inject(LeadBotService);
   readonly localeStore = inject(LocaleStore);
 
-  readonly timelineOptions = TIMELINE_OPTIONS;
   readonly currentStep = signal<1 | 2 | 3>(1);
-  readonly selectedTimeline = signal<string>('1–3 Months');
+  readonly selectedTimeline = signal<string>('');
+  readonly activeTimeline = computed(
+    () =>
+      this.selectedTimeline() ||
+      this.localeStore.bundle().contact.timelineOptions[1] ||
+      '1–3 Months',
+  );
   readonly needsNda = signal<boolean>(false);
   readonly marketingOptIn = signal<boolean>(false);
   readonly honeypotWebsite = signal<string>('');
@@ -847,34 +835,37 @@ export class LeadCapture {
   getNameError(): string | null {
     const ctrl = this.leadForm.controls.name;
     if (!(ctrl.touched || ctrl.dirty) || ctrl.valid) return null;
+    const c = this.localeStore.bundle().contact;
     if (ctrl.hasError('required')) {
-      return `${this.localeStore.bundle().contact.nameLabel} is required.`;
+      return `${c.nameLabel} is required.`;
     }
     if (ctrl.hasError('minlength')) {
-      return 'Enter at least 2 characters.';
+      return c.nameErrorMin;
     }
-    return 'Enter a valid full name.';
+    return c.nameErrorInvalid;
   }
 
   getEmailError(): string | null {
     const ctrl = this.leadForm.controls.email;
     if (!(ctrl.touched || ctrl.dirty) || ctrl.valid) return null;
+    const c = this.localeStore.bundle().contact;
     if (ctrl.hasError('required')) {
-      return `${this.localeStore.bundle().contact.emailLabel} is required.`;
+      return `${c.emailLabel} is required.`;
     }
-    return 'Enter a valid work email address.';
+    return c.emailErrorInvalid;
   }
 
   getCompanyError(): string | null {
     const ctrl = this.leadForm.controls.company;
     if (!(ctrl.touched || ctrl.dirty) || ctrl.valid) return null;
+    const c = this.localeStore.bundle().contact;
     if (ctrl.hasError('required')) {
-      return `${this.localeStore.bundle().contact.companyLabel} is required.`;
+      return `${c.companyLabel} is required.`;
     }
     if (ctrl.hasError('minlength')) {
-      return 'Organization name must be at least 2 characters.';
+      return c.companyErrorMin;
     }
-    return 'Enter a valid organization name.';
+    return c.companyErrorInvalid;
   }
 
   isStep1Valid(): boolean {
@@ -993,7 +984,7 @@ export class LeadCapture {
       roleTitle: val.roleTitle,
       serviceScope: val.serviceScope,
       budget: val.budget,
-      timeline: this.selectedTimeline(),
+      timeline: this.activeTimeline(),
       needsNda: this.needsNda(),
       website: this.honeypotWebsite(),
       message: val.message,

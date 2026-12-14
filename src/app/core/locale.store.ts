@@ -23,6 +23,7 @@ import type {
 
 const BUNDLE_STATE_KEY = makeStateKey<EnterpriseLocaleBundle>('sovereign.localeBundle');
 const LOCALE_STORAGE_KEY = 'sovereign.preferredLocale';
+const LOCALE_COOKIE_NAME = 'lxv_lang';
 
 @Injectable({
   providedIn: 'root',
@@ -54,9 +55,14 @@ export class LocaleStore {
     });
 
     if (isPlatformBrowser(this.platformId)) {
-      const saved = this.readSavedLocale();
-      if (saved && saved !== this.activeLocale()) {
-        void this.setLocale(saved);
+      const queryLang = this.readQueryLang();
+      if (queryLang) {
+        this.savePreferredLocale(queryLang);
+      } else {
+        const saved = this.readSavedLocale();
+        if (saved && saved !== this.activeLocale()) {
+          void this.setLocale(saved);
+        }
       }
     }
   }
@@ -110,6 +116,11 @@ export class LocaleStore {
         const url = new URL(this.req.url);
         const queryLang = url.searchParams.get('lang');
         if (queryLang) return normalizeLocale(queryLang);
+
+        const cookieHeader = this.req.headers.get('cookie');
+        const cookieLang = this.extractCookieValue(cookieHeader, LOCALE_COOKIE_NAME);
+        if (cookieLang) return normalizeLocale(cookieLang);
+
         const acceptLang = this.req.headers.get('accept-language');
         if (acceptLang) {
           return normalizeLocale(acceptLang.split(',')[0]);
@@ -118,12 +129,29 @@ export class LocaleStore {
         return 'en';
       }
     }
+    const queryLang = this.readQueryLang();
+    if (queryLang) return queryLang;
+    return 'en';
+  }
+
+  private readQueryLang(): SupportedLocale | null {
     if (typeof this.doc?.location?.search === 'string' && this.doc.location.search) {
       const params = new URLSearchParams(this.doc.location.search);
       const queryLang = params.get('lang');
       if (queryLang) return normalizeLocale(queryLang);
     }
-    return 'en';
+    return null;
+  }
+
+  private extractCookieValue(cookieHeader: string | null, name: string): string | null {
+    if (!cookieHeader) return null;
+    for (const part of cookieHeader.split(';')) {
+      const [rawKey, ...rest] = part.trim().split('=');
+      if (rawKey === name) {
+        return rest.join('=').trim() || null;
+      }
+    }
+    return null;
   }
 
   private resolveInitialBundle(): EnterpriseLocaleBundle {
@@ -149,6 +177,10 @@ export class LocaleStore {
   private savePreferredLocale(locale: SupportedLocale): void {
     try {
       this.doc.defaultView?.localStorage?.setItem(LOCALE_STORAGE_KEY, locale);
+      if (this.doc) {
+        const secure = this.doc.location?.protocol === 'https:' ? '; Secure' : '';
+        this.doc.cookie = `${LOCALE_COOKIE_NAME}=${locale}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+      }
     } catch {
       // Storage restricted
     }

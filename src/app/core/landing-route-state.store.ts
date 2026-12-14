@@ -2,7 +2,6 @@ import { DOCUMENT } from '@angular/common';
 import {
   afterNextRender,
   computed,
-  effect,
   inject,
   Injectable,
   linkedSignal,
@@ -10,6 +9,7 @@ import {
   REQUEST,
   signal,
 } from '@angular/core';
+import { Router } from '@angular/router';
 
 import {
   decodePartialResumeBinary,
@@ -47,7 +47,7 @@ const ROUTE_META_MAP: Record<LandingRoutePath, RouteSeoMeta> = {
     path: '/l/architecture',
     title: 'Deployment Models | LXV Inc. (Λ Ξ V)',
     description:
-      'Explore modular sovereign compute nodes and autonomous infrastructure hubs engineered by LXV Inc. under the corporate mark Λ Ξ V.',
+      'Explore modular Canadian bare-metal compute nodes and behind-the-meter infrastructure hubs engineered by LXV Inc. under the corporate mark Λ Ξ V.',
     sectionAnchor: 'features',
   },
   '/l/benchmarks': {
@@ -72,6 +72,7 @@ const ROUTE_META_MAP: Record<LandingRoutePath, RouteSeoMeta> = {
 export class LandingRouteAndStateStore {
   private readonly doc = inject(DOCUMENT);
   private readonly req = inject(REQUEST, { optional: true });
+  private readonly router = inject(Router, { optional: true });
   private readonly pendingTasks = inject(PendingTasks);
 
   readonly resumedFrame = signal<PartialResumeFrame | null>(this.readPartialResumeFrame());
@@ -104,23 +105,22 @@ export class LandingRouteAndStateStore {
         );
       },
     });
-
-    effect(() => {
-      const meta = this.activeMeta();
-      if (this.doc?.title !== undefined && meta.title) {
-        this.doc.title = meta.title;
-      }
-    });
   }
 
   navigate(path: LandingRoutePath, event?: Event): void {
     event?.preventDefault();
     const normalized = normalizeLandingPath(path);
+    this.currentPath.set(normalized);
+
+    if (this.router) {
+      void this.router.navigate([normalized]);
+      return;
+    }
+
     const win = this.doc.defaultView;
     if (win) {
       win.history.pushState(null, '', normalized);
     }
-    this.currentPath.set(normalized);
 
     const anchor = ROUTE_META_MAP[normalized].sectionAnchor;
     if (anchor) {

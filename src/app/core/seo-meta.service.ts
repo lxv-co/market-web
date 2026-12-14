@@ -1,18 +1,161 @@
 import { DOCUMENT } from '@angular/common';
-import { DestroyRef, effect, inject, Injectable, REQUEST } from '@angular/core';
+import { DestroyRef, effect, inject, Injectable, REQUEST, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Meta, Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { SUPPORTED_LOCALES } from './default-i18n.data';
-import type { LegalDocSlug } from './enterprise-i18n.model';
+import type { EnterpriseLocaleBundle, LegalDocSlug } from './enterprise-i18n.model';
 import { LocaleStore } from './locale.store';
+import { type CommercialPillarSlug, PILLAR_METADATA } from './portal-pillars.data';
 
 export interface RouteSeoOverride {
   title: string;
   description: string;
   canonicalPath: string;
   breadcrumbName: string;
+  isNotFound?: boolean;
+  isLegal?: boolean;
+}
+
+const PILLAR_SLUGS = new Set<string>([
+  'platform',
+  'pricing',
+  'compute',
+  'power',
+  'defense',
+  'materials',
+]);
+
+const VALID_LANDING_ROUTES = new Set([
+  '/',
+  '/platform',
+  '/pricing',
+  '/compute',
+  '/power',
+  '/defense',
+  '/materials',
+  '/l/architecture',
+  '/l/benchmarks',
+  '/l/lead-studio',
+]);
+const VALID_LEGAL_SLUGS = new Set<string>(['privacy', 'terms', 'cookies', 'dpa', 'accessibility']);
+
+export function normalizeSeoUrlPath(raw: string): string {
+  const clean = raw.split('?')[0]?.split('#')[0]?.replace(/\/+$/, '') || '/';
+  return clean || '/';
+}
+
+export function resolveRouteSeoFromBundle(
+  bundle: EnterpriseLocaleBundle,
+  path: string,
+): RouteSeoOverride {
+  const clean = normalizeSeoUrlPath(path);
+
+  if (clean === '/') {
+    return {
+      title: bundle.seo.metaTitle,
+      description: bundle.seo.metaDescription,
+      canonicalPath: '/',
+      breadcrumbName: bundle.organization.brandName,
+    };
+  }
+
+  const candidateSlug = clean.slice(1);
+  if (PILLAR_SLUGS.has(candidateSlug)) {
+    const pillar = PILLAR_METADATA[candidateSlug as CommercialPillarSlug];
+    return {
+      title: pillar.seoTitle,
+      description: pillar.seoDescription,
+      canonicalPath: pillar.route,
+      breadcrumbName: pillar.breadcrumb,
+    };
+  }
+
+  if (clean === '/l/architecture') {
+    const hdr = bundle.viewHeaders.modes.architecture;
+    return {
+      title: `${hdr.breadcrumb} | ${bundle.organization.brandName}`,
+      description: hdr.summary,
+      canonicalPath: '/l/architecture',
+      breadcrumbName: hdr.breadcrumb,
+    };
+  }
+  if (clean === '/l/benchmarks') {
+    const hdr = bundle.viewHeaders.modes.benchmarks;
+    return {
+      title: `${hdr.breadcrumb} & Pilot Validation | ${bundle.organization.brandName}`,
+      description: hdr.summary,
+      canonicalPath: '/l/benchmarks',
+      breadcrumbName: hdr.breadcrumb,
+    };
+  }
+  if (clean === '/l/lead-studio') {
+    const hdr = bundle.viewHeaders.modes['lead-studio'];
+    return {
+      title: `${hdr.breadcrumb} | ${bundle.organization.brandName}`,
+      description: hdr.summary,
+      canonicalPath: '/l/lead-studio',
+      breadcrumbName: hdr.breadcrumb,
+    };
+  }
+  if (clean === '/sitemap') {
+    return {
+      title: bundle.sitemapPage.seoTitle,
+      description: bundle.sitemapPage.seoDescription,
+      canonicalPath: '/sitemap',
+      breadcrumbName: bundle.nav.sitemap,
+    };
+  }
+  if (clean.startsWith('/legal/')) {
+    const slug = clean.replace('/legal/', '');
+    if (VALID_LEGAL_SLUGS.has(slug)) {
+      const legalDoc = bundle.legal[slug as LegalDocSlug];
+      return {
+        title: `${legalDoc.title} | ${bundle.organization.brandName}`,
+        description: legalDoc.summary,
+        canonicalPath: `/legal/${slug}`,
+        breadcrumbName: legalDoc.title,
+        isLegal: true,
+      };
+    }
+  }
+
+  if (!VALID_LANDING_ROUTES.has(clean)) {
+    return {
+      title: bundle.notFoundPage.seoTitle,
+      description: bundle.notFoundPage.seoDescription,
+      canonicalPath: clean,
+      breadcrumbName: '404',
+      isNotFound: true,
+    };
+  }
+
+  return {
+    title: bundle.seo.metaTitle,
+    description: bundle.seo.metaDescription,
+    canonicalPath: clean,
+    breadcrumbName: bundle.organization.brandName,
+  };
+}
+
+function isAllowedOrigin(origin: string): boolean {
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return false;
+    }
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === 'lxv.app' ||
+      host === 'www.lxv.app' ||
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host.endsWith('.run.app')
+    );
+  } catch {
+    return false;
+  }
 }
 
 @Injectable({
@@ -27,25 +170,25 @@ export class SeoMetaService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly localeStore = inject(LocaleStore);
 
-  private currentRoutePath = '/';
+  readonly activeRoutePath = signal<string>('/');
 
   constructor() {
     if (this.router) {
-      this.currentRoutePath = this.normalizeUrlPath(this.router.url);
+      this.activeRoutePath.set(this.normalizeUrlPath(this.router.url));
       this.router.events
         .pipe(
           filter((e): e is NavigationEnd => e instanceof NavigationEnd),
           takeUntilDestroyed(this.destroyRef),
         )
         .subscribe((evt) => {
-          this.currentRoutePath = this.normalizeUrlPath(evt.urlAfterRedirects || evt.url);
+          this.activeRoutePath.set(this.normalizeUrlPath(evt.urlAfterRedirects || evt.url));
           this.syncMetadata();
         });
     } else if (this.req) {
       try {
-        this.currentRoutePath = this.normalizeUrlPath(new URL(this.req.url).pathname);
+        this.activeRoutePath.set(this.normalizeUrlPath(new URL(this.req.url).pathname));
       } catch {
-        this.currentRoutePath = '/';
+        this.activeRoutePath.set('/');
       }
     }
 
@@ -56,79 +199,28 @@ export class SeoMetaService {
   }
 
   updateForPath(path: string): void {
-    this.currentRoutePath = this.normalizeUrlPath(path);
+    this.activeRoutePath.set(this.normalizeUrlPath(path));
     this.syncMetadata();
   }
 
   resolveRouteSeo(path: string): RouteSeoOverride {
-    const bundle = this.localeStore.bundle();
-    const clean = this.normalizeUrlPath(path);
-
-    if (clean === '/l/architecture') {
-      return {
-        title: `${bundle.nav.architecture} | ${bundle.organization.brandName}`,
-        description: bundle.valueProps.subheading,
-        canonicalPath: '/l/architecture',
-        breadcrumbName: bundle.nav.architecture,
-      };
-    }
-    if (clean === '/l/benchmarks') {
-      return {
-        title: `${bundle.nav.clients} & Pilot Validation | ${bundle.organization.brandName}`,
-        description: bundle.testimonials.subheading,
-        canonicalPath: '/l/benchmarks',
-        breadcrumbName: bundle.nav.clients,
-      };
-    }
-    if (clean === '/l/lead-studio') {
-      return {
-        title: `${bundle.nav.contact} | ${bundle.organization.brandName}`,
-        description: bundle.contact.subheading,
-        canonicalPath: '/l/lead-studio',
-        breadcrumbName: bundle.nav.contact,
-      };
-    }
-    if (clean === '/sitemap') {
-      return {
-        title: `HTML Sitemap | ${bundle.organization.brandName}`,
-        description:
-          'Complete directory of LXV Inc. (Λ Ξ V | Defense | Energy | Compute) sections, Canadian legal & privacy notices, and machine-readable sitemaps.',
-        canonicalPath: '/sitemap',
-        breadcrumbName: 'Sitemap',
-      };
-    }
-    if (clean.startsWith('/legal/')) {
-      const slug = clean.replace('/legal/', '') as LegalDocSlug;
-      const legalDoc = bundle.legal[slug];
-      if (legalDoc) {
-        return {
-          title: `${legalDoc.title} | ${bundle.organization.brandName}`,
-          description: legalDoc.summary,
-          canonicalPath: `/legal/${slug}`,
-          breadcrumbName: legalDoc.title,
-        };
-      }
-    }
-
-    return {
-      title: bundle.seo.metaTitle,
-      description: bundle.seo.metaDescription,
-      canonicalPath: clean === '/' ? '/' : clean,
-      breadcrumbName: bundle.organization.brandName,
-    };
+    return resolveRouteSeoFromBundle(this.localeStore.bundle(), path);
   }
 
   resolveOrigin(): string {
     if (this.req) {
       try {
         const u = new URL(this.req.url);
-        return `${u.protocol}//${u.host}`;
+        const candidate = `${u.protocol}//${u.host}`;
+        if (isAllowedOrigin(candidate)) {
+          return candidate;
+        }
       } catch {
         // Fallback below
       }
     }
     const loc = this.doc?.defaultView?.location ?? this.doc?.location;
-    if (loc?.origin && loc.origin !== 'null') {
+    if (loc?.origin && loc.origin !== 'null' && isAllowedOrigin(loc.origin)) {
       return loc.origin;
     }
     return 'https://lxv.app';
@@ -136,13 +228,24 @@ export class SeoMetaService {
 
   syncMetadata(): void {
     const bundle = this.localeStore.bundle();
-    const seo = this.resolveRouteSeo(this.currentRoutePath);
+    const seo = this.resolveRouteSeo(this.activeRoutePath());
     const origin = this.resolveOrigin();
-    const canonicalUrl = `${origin}${seo.canonicalPath}`;
+    const activeCode = bundle.locale.code;
+    const baseCanonical = `${origin}${seo.canonicalPath}`;
+    const canonicalUrl =
+      activeCode === 'en' ? baseCanonical : `${baseCanonical}?lang=${activeCode}`;
     const ogImageUrl = `${origin}/src/assets/images/hero_sovereign_architecture_1795349681508.jpg`;
 
     this.titleSvc.setTitle(seo.title);
     this.metaSvc.updateTag({ name: 'description', content: seo.description });
+
+    if (seo.isNotFound) {
+      this.metaSvc.updateTag({ name: 'robots', content: 'noindex, nofollow' });
+      this.removeHeadLinks('canonical');
+      this.removeHeadLinks('alternate');
+      return;
+    }
+
     this.metaSvc.updateTag({
       name: 'robots',
       content: 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
@@ -156,9 +259,19 @@ export class SeoMetaService {
     this.metaSvc.updateTag({ property: 'og:url', content: canonicalUrl });
     this.metaSvc.updateTag({ property: 'og:locale', content: bundle.locale.ogLocale });
     this.metaSvc.updateTag({ property: 'og:image', content: ogImageUrl });
+    this.metaSvc.updateTag({ property: 'og:image:type', content: 'image/jpeg' });
     this.metaSvc.updateTag({ property: 'og:image:width', content: '1376' });
     this.metaSvc.updateTag({ property: 'og:image:height', content: '768' });
     this.metaSvc.updateTag({ property: 'og:image:alt', content: bundle.seo.imageAlt });
+
+    for (const stale of Array.from(this.doc?.head?.querySelectorAll('meta[property="og:locale:alternate"]') ?? [])) {
+      stale.remove();
+    }
+    for (const altLoc of SUPPORTED_LOCALES) {
+      if (altLoc.code !== activeCode) {
+        this.metaSvc.addTag({ property: 'og:locale:alternate', content: altLoc.ogLocale }, false);
+      }
+    }
 
     // Twitter / X Cards
     this.metaSvc.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
@@ -169,15 +282,23 @@ export class SeoMetaService {
 
     this.upsertHeadLink('canonical', null, canonicalUrl);
     for (const loc of SUPPORTED_LOCALES) {
-      const altUrl = `${canonicalUrl}${canonicalUrl.includes('?') ? '&' : '?'}lang=${loc.code}`;
+      const altUrl = loc.code === 'en' ? baseCanonical : `${baseCanonical}?lang=${loc.code}`;
       this.upsertHeadLink('alternate', loc.hreflang, altUrl);
     }
-    this.upsertHeadLink('alternate', 'x-default', canonicalUrl);
+    this.upsertHeadLink('alternate', 'x-default', baseCanonical);
   }
 
   private normalizeUrlPath(raw: string): string {
     const clean = raw.split('?')[0]?.split('#')[0]?.replace(/\/+$/, '') || '/';
     return clean || '/';
+  }
+
+  private removeHeadLinks(rel: string): void {
+    const head = this.doc?.head;
+    if (!head) return;
+    for (const node of Array.from(head.querySelectorAll(`link[rel="${rel}"]`))) {
+      node.remove();
+    }
   }
 
   private upsertHeadLink(rel: string, hreflang: string | null, href: string): void {

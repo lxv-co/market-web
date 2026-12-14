@@ -55,6 +55,9 @@ func TestRouterSecurityHeadersCompressionAndLRFU(t *testing.T) {
 		AllowedSlug: map[string]struct{}{
 			"architecture": {},
 		},
+		AllowedLegal: map[string]struct{}{
+			"privacy": {},
+		},
 	})
 
 	req := httptest.NewRequest(http.MethodGet, "/l/architecture?utm_source=test", nil)
@@ -90,6 +93,32 @@ func TestRouterSecurityHeadersCompressionAndLRFU(t *testing.T) {
 	}
 	if !strings.Contains(string(bodyBytes), "partialResumeBin") {
 		t.Fatal("expected Partial Resume binary payload in ng-state")
+	}
+
+	// Verify /legal/{slug}, /sitemap, /sitemap.txt, and 404 X-Robots-Tag
+	legalReq := httptest.NewRequest(http.MethodGet, "/legal/privacy", nil)
+	legalReq.Host = "localhost:8443"
+	legalRec := httptest.NewRecorder()
+	handler.ServeHTTP(legalRec, legalReq)
+	if legalRec.Code != http.StatusOK {
+		t.Fatalf("expected 200 for /legal/privacy, got %d", legalRec.Code)
+	}
+
+	txtReq := httptest.NewRequest(http.MethodGet, "/sitemap.txt", nil)
+	txtRec := httptest.NewRecorder()
+	handler.ServeHTTP(txtRec, txtReq)
+	if txtRec.Code != http.StatusOK || !strings.Contains(txtRec.Body.String(), "https://localhost:8443/") {
+		t.Fatalf("expected 200 and URL in /sitemap.txt, got %d", txtRec.Code)
+	}
+
+	notFoundReq := httptest.NewRequest(http.MethodGet, "/missing-page", nil)
+	notFoundRec := httptest.NewRecorder()
+	handler.ServeHTTP(notFoundRec, notFoundReq)
+	if notFoundRec.Code != http.StatusNotFound {
+		t.Fatalf("expected 404 for unknown route, got %d", notFoundRec.Code)
+	}
+	if notFoundRec.Header().Get("X-Robots-Tag") != "noindex, nofollow" {
+		t.Fatalf("expected X-Robots-Tag noindex, nofollow on 404, got %q", notFoundRec.Header().Get("X-Robots-Tag"))
 	}
 
 	brReq := httptest.NewRequest(http.MethodGet, "/assets/app.js", nil)

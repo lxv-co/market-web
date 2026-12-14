@@ -1,25 +1,26 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { LeadBotService } from '../core/lead-bot.service';
+import { LocaleStore } from '../core/locale.store';
 import { TablerIcon } from './tabler-icon';
 
 @Component({
   selector: 'app-bento-grid',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TablerIcon],
+  imports: [TablerIcon, NgOptimizedImage],
   template: `
     <section id="features" class="py-20 px-6 relative">
       <div class="max-w-7xl mx-auto space-y-12">
         <!-- Section Header -->
         <div class="max-w-2xl space-y-3">
           <p class="text-xs font-medium tracking-wider text-[#20B2AA]">
-            Deployment Architectures
+            {{ localeStore.bundle().bento.eyebrow }}
           </p>
           <h2 class="font-heading text-3xl sm:text-4xl font-bold text-[#F5FFFA] tracking-tight text-balance">
-            Solving Three Bottlenecks With One Integrated Footprint
+            {{ localeStore.bundle().bento.heading }}
           </h2>
           <p class="text-[#8C94A8] text-base font-light leading-relaxed">
-            By pairing clean subsurface heat recovery with complementary industrial loads, our scalable site models address grid bottlenecks, fossil process-heating emissions, and legacy infrastructure renewal.
+            {{ localeStore.bundle().bento.subheading }}
           </p>
         </div>
 
@@ -30,23 +31,23 @@ import { TablerIcon } from './tabler-icon';
             <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
               <div class="space-y-4">
                 <div class="text-xs text-[#3EB991] font-medium">
-                  01. Repurposed Alberta Corridors
+                  {{ localeStore.bundle().bento.corridor.eyebrow }}
                 </div>
                 <h3 class="font-heading text-2xl font-semibold text-[#F5FFFA]">
-                  Cascaded Economics Without Greenfield Delay
+                  {{ localeStore.bundle().bento.corridor.title }}
                 </h3>
                 <p class="text-sm text-[#CFD2DC] font-light leading-relaxed">
-                  Conventional data centers and mineral plants vent or combust heat in isolation. Our co-located facility model pairs pre-screened industrial sites near existing grid and fiber corridors so compatible thermal stages support one another.
+                  {{ localeStore.bundle().bento.corridor.body }}
                 </p>
               </div>
               <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-3 text-xs text-[#8C94A8]">
-                <span>Pre-screened Alberta corridors · Mutual NDA technical room</span>
+                <span>{{ localeStore.bundle().bento.corridor.badge }}</span>
                 <button
                   type="button"
-                  (click)="routeToBriefing('Clean Baseload Power & Infrastructure Capital')"
+                  (click)="routeTrackIndex(2)"
                   class="text-[#3EB991] hover:underline inline-flex items-center gap-1 font-medium whitespace-nowrap cursor-pointer"
                 >
-                  <span>Request brief</span>
+                  <span>{{ localeStore.bundle().bento.corridor.cta }}</span>
                   <app-tabler-icon name="arrow-up-right" [size]="15" />
                 </button>
               </div>
@@ -55,11 +56,14 @@ import { TablerIcon } from './tabler-icon';
             <div class="md:col-span-5 relative min-h-[220px] bg-[#121317] flex items-center justify-center overflow-hidden">
               @if (!bentoImageFailed()) {
                 <img
-                  src="/src/assets/images/bento_local_inference_1795349680667.jpg"
-                  alt="Precision direct liquid cooling heat-exchange assembly"
-                  width="960"
-                  height="540"
+                  ngSrc="/src/assets/images/bento_local_inference_1795349680667.jpg"
+                  ngSrcset="480w, 768w, 1024w, 1376w"
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  [alt]="localeStore.bundle().bento.imageAlt"
+                  width="1376"
+                  height="768"
                   loading="lazy"
+                  decoding="async"
                   referrerpolicy="no-referrer"
                   (error)="bentoImageFailed.set(true)"
                   class="w-full h-full object-cover"
@@ -67,7 +71,7 @@ import { TablerIcon } from './tabler-icon';
               } @else {
                 <div class="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-center bg-[#121317]">
                   <app-tabler-icon name="cpu" [size]="32" iconClass="text-[#20B2AA]" />
-                  <span class="text-xs text-[#8C94A8]">Thermal Integration Architecture</span>
+                  <span class="text-xs text-[#8C94A8]">{{ localeStore.bundle().bento.imageAlt }}</span>
                 </div>
               }
             </div>
@@ -77,23 +81,23 @@ import { TablerIcon } from './tabler-icon';
           <article class="roman-glass roman-glass-hover rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div class="space-y-4">
               <div class="text-xs text-[#20B2AA] font-medium">
-                02. Modular Edge &amp; Sovereign Nodes
+                {{ localeStore.bundle().bento.modular.eyebrow }}
               </div>
               <h3 class="font-heading text-xl font-semibold text-[#F5FFFA]">
-                Compact Canadian Compute &amp; Specialty Manufacturing
+                {{ localeStore.bundle().bento.modular.title }}
               </h3>
               <p class="text-sm text-[#CFD2DC] font-light leading-relaxed">
-                Single-pad modular installations designed for low-latency regional AI inference, strict Canadian data residency, and specialized cold-climate hardware production under mutual NDA and applicable clearances.
+                {{ localeStore.bundle().bento.modular.body }}
               </p>
             </div>
             <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-3 text-xs text-[#8C94A8]">
-              <span>Canadian data residency track</span>
+              <span>{{ localeStore.bundle().bento.modular.badge }}</span>
               <button
                 type="button"
-                (click)="routeToBriefing('Sovereign AI Compute & Data Residency')"
+                (click)="routeTrackIndex(0)"
                 class="text-[#20B2AA] hover:underline font-medium whitespace-nowrap cursor-pointer"
               >
-                Explore track
+                {{ localeStore.bundle().bento.modular.cta }}
               </button>
             </div>
           </article>
@@ -102,23 +106,23 @@ import { TablerIcon } from './tabler-icon';
           <article class="roman-glass roman-glass-hover rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div class="space-y-4">
               <div class="text-xs text-[#dfb7ff] font-medium">
-                03. Commercial Industrial &amp; Mineral Hubs
+                {{ localeStore.bundle().bento.hubs.eyebrow }}
               </div>
               <h3 class="font-heading text-xl font-semibold text-[#F5FFFA]">
-                Multi-Site Compute, Lithium &amp; Botanical Co-Location
+                {{ localeStore.bundle().bento.hubs.title }}
               </h3>
               <p class="text-sm text-[#CFD2DC] font-light leading-relaxed">
-                Multi-well regional complexes combining high-density AI training capacity, thermally integrated direct lithium extraction, and controlled-environment agriculture on a shared thermal loop.
+                {{ localeStore.bundle().bento.hubs.body }}
               </p>
             </div>
             <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-3 text-xs text-[#8C94A8]">
-              <span>Separate commercial offtake agreements</span>
+              <span>{{ localeStore.bundle().bento.hubs.badge }}</span>
               <button
                 type="button"
-                (click)="routeToBriefing('Critical Minerals & Thermal Co-Location')"
+                (click)="routeTrackIndex(1)"
                 class="text-[#dfb7ff] hover:underline font-medium whitespace-nowrap cursor-pointer"
               >
-                Explore offtake
+                {{ localeStore.bundle().bento.hubs.cta }}
               </button>
             </div>
           </article>
@@ -130,35 +134,32 @@ import { TablerIcon } from './tabler-icon';
           >
             <div class="space-y-3">
               <div class="text-xs text-[#3EB991] font-medium">
-                04. Phased Diligence &amp; IP Protection
+                {{ localeStore.bundle().bento.diligence.eyebrow }}
               </div>
               <h3 class="font-heading text-xl font-semibold text-[#F5FFFA]">
-                Disciplined Engineering Validation Before Expansion
+                {{ localeStore.bundle().bento.diligence.title }}
               </h3>
               <p class="text-sm text-[#CFD2DC] font-light leading-relaxed max-w-[65ch]">
-                Provincial context is grounded in published Alberta Energy Regulator (AER), Orphan Well Association (OWA), and Alberta Geological Survey (AGS) reports. Site-level identifiers, thermal parameters, and control logic remain protected behind mutual NDA.
+                {{ localeStore.bundle().bento.diligence.body }}
               </p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-white/10">
-              <div>
-                <div class="font-heading text-xl font-bold text-[#F5FFFA] tabular-nums">180 Days</div>
-                <div class="text-xs text-[#8C94A8] mt-1">
-                  Planned multi-site cold-climate pilot validation gate
+              @for (stat of localeStore.bundle().bento.diligence.stats; track stat.value; let idx = $index) {
+                <div>
+                  <div
+                    class="font-heading text-xl font-bold tabular-nums"
+                    [class.text-[#F5FFFA]]="idx === 0"
+                    [class.text-[#3EB991]]="idx === 1"
+                    [class.text-[#20B2AA]]="idx >= 2"
+                  >
+                    {{ stat.value }}
+                  </div>
+                  <div class="text-xs text-[#8C94A8] mt-1">
+                    {{ stat.caption }}
+                  </div>
                 </div>
-              </div>
-              <div>
-                <div class="font-heading text-xl font-bold text-[#3EB991] tabular-nums">Closed-Loop</div>
-                <div class="text-xs text-[#8C94A8] mt-1">
-                  Zero brine withdrawal for primary power generation
-                </div>
-              </div>
-              <div>
-                <div class="font-heading text-xl font-bold text-[#20B2AA] tabular-nums">Mutual NDA</div>
-                <div class="text-xs text-[#8C94A8] mt-1">
-                  Technical data room gated for qualified counterparties
-                </div>
-              </div>
+              }
             </div>
           </article>
         </div>
@@ -167,12 +168,18 @@ import { TablerIcon } from './tabler-icon';
   `,
 })
 export class BentoGrid {
+  readonly localeStore = inject(LocaleStore);
   private readonly leadBot = inject(LeadBotService);
   private readonly doc = inject(DOCUMENT);
   readonly bentoImageFailed = signal(false);
 
-  routeToBriefing(scope: string): void {
-    this.leadBot.selectTrack(scope);
+  routeTrackIndex(index: number): void {
+    const scope =
+      this.localeStore.bundle().contact.serviceScopes[index] ??
+      this.localeStore.bundle().contact.serviceScopes[0];
+    if (scope) {
+      this.leadBot.selectTrack(scope);
+    }
     this.doc.getElementById('agent-studio')?.scrollIntoView({ behavior: 'smooth' });
   }
 }

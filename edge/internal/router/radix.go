@@ -49,6 +49,7 @@ type RadixRouter struct {
 	// Immutable static table keyed by "METHOD /path" for O(1) lock-free dispatch.
 	staticRoutes map[string]HandlerFunc
 	methodTrees  map[string]*radixNode
+	notFound     http.HandlerFunc
 }
 
 // NewRadixRouter constructs an empty RadixRouter ready for startup route registration.
@@ -57,6 +58,11 @@ func NewRadixRouter() *RadixRouter {
 		staticRoutes: make(map[string]HandlerFunc, 16),
 		methodTrees:  make(map[string]*radixNode, 4),
 	}
+}
+
+// SetNotFound registers a custom 404 handler used when no route matches.
+func (rt *RadixRouter) SetNotFound(h http.HandlerFunc) {
+	rt.notFound = h
 }
 
 // Handle registers a route pattern supporting static paths, {param}, and {wildcard...}.
@@ -190,6 +196,10 @@ func (rt *RadixRouter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var params Params
 	h := rt.Match(r.Method, r.URL.Path, &params)
 	if h == nil {
+		if rt.notFound != nil {
+			rt.notFound(w, r)
+			return
+		}
 		http.NotFound(w, r)
 		return
 	}

@@ -20,10 +20,43 @@ export function prepareEdgeSlab(rawHtml: string): string {
     throw new Error('SSR HTML must contain a valid <app-root>...</app-root> boundary.');
   }
 
-  let output = rawHtml;
+  // Isolate the <app-root>...</app-root> subtree so HTMLRewriter never mutates hydration anchors inside it.
+  const placeholder = '<!--__LXV_APP_ROOT_BOUNDARY__-->';
+  const beforeApp = rawHtml.slice(0, appStart);
+  const appRootSlice = rawHtml.slice(appStart, appEnd + '</app-root>'.length);
+  const afterApp = rawHtml.slice(appEnd + '</app-root>'.length);
+
+  let shellHtml = `${beforeApp}${placeholder}${afterApp}`;
+
+  if (typeof HTMLRewriter !== 'undefined') {
+    const rewriter = new HTMLRewriter()
+      .on('link[rel="canonical"]', {
+        element(el) {
+          el.remove();
+        },
+      })
+      .on('link[rel="alternate"][hreflang]', {
+        element(el) {
+          el.remove();
+        },
+      })
+      .on('script#schema-org-graph', {
+        element(el) {
+          el.remove();
+        },
+      })
+      .on('script', {
+        element(el) {
+          el.setAttribute('nonce', TOKEN_CSP_NONCE);
+        },
+      });
+    shellHtml = rewriter.transform(shellHtml);
+  }
+
+  let output = shellHtml.replace(placeholder, appRootSlice);
 
   if (!output.includes('<!--nghm-->')) {
-    output = output.replace('<body>', '<body><!--nghm-->');
+    output = output.replace('<app-root', '<!--nghm--><app-root');
   }
 
   if (!output.includes(TOKEN_HEAD_META)) {
@@ -35,11 +68,6 @@ export function prepareEdgeSlab(rawHtml: string): string {
       '</body>',
       `  <script id="ng-event-dispatch-contract" nonce="${TOKEN_CSP_NONCE}">window.__jsaction_bootstrap=window.__jsaction_bootstrap||function(){};</script>\n  </body>`,
     );
-  } else {
-    output = output.replace(
-      /<script([^>]*id="ng-event-dispatch-contract"[^>]*)>/,
-      `<script$1 nonce="${TOKEN_CSP_NONCE}">`,
-    );
   }
 
   if (!output.includes('id="ng-state"')) {
@@ -50,7 +78,7 @@ export function prepareEdgeSlab(rawHtml: string): string {
   } else {
     output = output.replace(
       /<script([^>]*id="ng-state"[^>]*)>([\s\S]*?)<\/script>/,
-      `<script$1 nonce="${TOKEN_CSP_NONCE}">{"edge":${TOKEN_STATE_INJECT}}</script>`,
+      `<script$1>{"edge":${TOKEN_STATE_INJECT}}</script>`,
     );
   }
 
@@ -108,7 +136,12 @@ export async function buildEdgeArtifacts(
   mkdirSync(esmDir, { recursive: true });
 
   const browserDistHtml = resolve('dist/app/browser/index.html');
-  const htmlInputPath = existsSync(browserDistHtml) ? browserDistHtml : sourceHtmlPath;
+  const browserCsrHtml = resolve('dist/app/browser/index.csr.html');
+  const htmlInputPath = existsSync(browserDistHtml)
+    ? browserDistHtml
+    : existsSync(browserCsrHtml)
+      ? browserCsrHtml
+      : sourceHtmlPath;
   const rawHtml = readFileSync(htmlInputPath, 'utf8');
   const slabHtml = prepareEdgeSlab(rawHtml);
 
@@ -131,20 +164,25 @@ export async function buildEdgeArtifacts(
       target: 'browser',
       minify: true,
       splitting: true,
+      naming: '[name]-[hash].[ext]',
     });
     if (esmBuild.success) {
       esmOutputs = esmBuild.outputs.length;
     }
   }
 
-  // Pre-compress generated images and transpiled ESM modules
+  // Pre-compress generated images, Angular browser bundles, and transpiled ESM modules
   let compressedAssets = 0;
+  const browserBundlesDir = resolve('dist/app/browser');
   const sourceAssetDirs = [resolve('src/assets/images'), esmDir];
+  if (existsSync(browserBundlesDir)) {
+    sourceAssetDirs.push(browserBundlesDir);
+  }
   for (const dir of sourceAssetDirs) {
     if (!existsSync(dir)) continue;
     for (const file of collectFiles(dir)) {
       const ext = extname(file).toLowerCase();
-      if (!['.jpg', '.jpeg', '.webp', '.avif', '.css', '.js'].includes(ext)) continue;
+      if (!['.jpg', '.jpeg', '.webp', '.avif', '.css', '.js', '.woff2'].includes(ext)) continue;
       const raw = new Uint8Array(readFileSync(file));
       const { br, gz } = precompressBuffer(raw);
       const fileName = file.split('/').pop() ?? 'asset';

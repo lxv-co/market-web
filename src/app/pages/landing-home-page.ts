@@ -4,59 +4,14 @@ import { BentoGrid } from '../components/bento-grid';
 import { FaqSection } from '../components/faq-section';
 import { HeroSection } from '../components/hero-section';
 import { LeadCapture } from '../components/lead-capture';
+import { RootHubProof } from '../components/root-hub-proof';
 import { TablerIcon } from '../components/tabler-icon';
-import { TestimonialSliderSection } from '../components/testimonial-slider';
 import { ValuePropositionSection } from '../components/value-proposition';
+import type { ViewHeaderModeCopy } from '../core/enterprise-i18n.model';
 import { LandingRouteAndStateStore, normalizeLandingPath } from '../core/landing-route-state.store';
+import { LocaleStore } from '../core/locale.store';
 
 type LandingViewMode = 'home' | 'architecture' | 'benchmarks' | 'lead-studio';
-
-interface RouteViewHeader {
-  eyebrow: string;
-  breadcrumb: string;
-  title: string;
-  summary: string;
-  pillars: string[];
-}
-
-const VIEW_HEADER_MAP: Record<Exclude<LandingViewMode, 'home'>, RouteViewHeader> = {
-  architecture: {
-    eyebrow: 'Deployment Architectures & Corridor Typology',
-    breadcrumb: 'Deployments',
-    title: 'Modular & Commercial Clean-Infrastructure Topologies',
-    summary:
-      'Explore how closed-loop subsurface heat recovery, Canadian-hosted AI compute, and thermally integrated mineral extraction co-locate on pre-disturbed Alberta industrial corridors.',
-    pillars: [
-      'Modular Single-Pad Sovereign Nodes',
-      'Commercial Multi-Well Mineral Hubs',
-      'Sealed Closed-Loop Power Generation',
-    ],
-  },
-  benchmarks: {
-    eyebrow: 'Governance, Regulatory Alignment & Validation Gates',
-    breadcrumb: 'Governance',
-    title: 'Phased Engineering Verification & Canadian Compliance Posture',
-    summary:
-      'Every project milestone advances through explicit regulatory, watershed, and 180-day cold-climate pilot verification gates prior to broader lease expansion.',
-    pillars: [
-      'AER & Provincial Watershed Alignment',
-      'Canadian Data Residency Architecture',
-      '180-Day Cold-Climate Validation Gate',
-    ],
-  },
-  'lead-studio': {
-    eyebrow: 'Confidential Executive Briefings & NDA Data Room',
-    breadcrumb: 'Briefings',
-    title: 'Direct Principal Diligence Across Four Commercial Tracks',
-    summary:
-      'Route your mandate to our Calgary leadership team for capital participation, sovereign compute capacity, critical-mineral offtake, or municipal site partnerships.',
-    pillars: [
-      'Mutual NDA Technical Data Room',
-      'Calgary Executive Team Response (< 1 Business Day)',
-      'PIPEDA / PIPA & CASL Compliant Intake',
-    ],
-  },
-};
 
 @Component({
   selector: 'app-landing-home-page',
@@ -65,9 +20,9 @@ const VIEW_HEADER_MAP: Record<Exclude<LandingViewMode, 'home'>, RouteViewHeader>
     RouterLink,
     TablerIcon,
     HeroSection,
+    RootHubProof,
     ValuePropositionSection,
     BentoGrid,
-    TestimonialSliderSection,
     FaqSection,
     LeadCapture,
   ],
@@ -78,7 +33,7 @@ const VIEW_HEADER_MAP: Record<Exclude<LandingViewMode, 'home'>, RouteViewHeader>
           <div class="flex flex-wrap items-center justify-between gap-4">
             <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-[#8C94A8]">
               <a routerLink="/" class="hover:text-[#3EB991] transition-colors">
-                Overview
+                {{ localeStore.bundle().nav.overview }}
               </a>
               <span aria-hidden="true">/</span>
               <span class="text-[#F5FFFA]">{{ hdr.breadcrumb }}</span>
@@ -88,7 +43,7 @@ const VIEW_HEADER_MAP: Record<Exclude<LandingViewMode, 'home'>, RouteViewHeader>
               routerLink="/"
               class="text-xs font-medium text-[#20B2AA] hover:text-[#3EB991] inline-flex items-center gap-1.5 transition-colors"
             >
-              <span>Return to Full Executive Overview</span>
+              <span>{{ localeStore.bundle().viewHeaders.returnToOverview }}</span>
               <app-tabler-icon name="arrow-right" [size]="14" />
             </a>
           </div>
@@ -130,11 +85,6 @@ const VIEW_HEADER_MAP: Record<Exclude<LandingViewMode, 'home'>, RouteViewHeader>
           <section class="py-20 px-6 min-h-[540px]" aria-hidden="true"></section>
         }
         @defer (hydrate on viewport) {
-          <app-testimonial-slider />
-        } @placeholder {
-          <section class="py-20 px-6 min-h-[380px]" aria-hidden="true"></section>
-        }
-        @defer (hydrate on viewport) {
           <app-faq-section />
         } @placeholder {
           <section class="py-20 px-6 min-h-[420px]" aria-hidden="true"></section>
@@ -142,7 +92,7 @@ const VIEW_HEADER_MAP: Record<Exclude<LandingViewMode, 'home'>, RouteViewHeader>
       }
 
       @case ('benchmarks') {
-        <app-testimonial-slider />
+        <app-root-hub-proof />
         @defer (hydrate on viewport) {
           <app-faq-section />
         } @placeholder {
@@ -152,11 +102,6 @@ const VIEW_HEADER_MAP: Record<Exclude<LandingViewMode, 'home'>, RouteViewHeader>
           <app-lead-capture />
         } @placeholder {
           <section class="py-20 px-6 min-h-[540px]" aria-hidden="true"></section>
-        }
-        @defer (hydrate on viewport) {
-          <app-bento-grid />
-        } @placeholder {
-          <section class="py-20 px-6 min-h-[420px]" aria-hidden="true"></section>
         }
       }
 
@@ -168,7 +113,7 @@ const VIEW_HEADER_MAP: Record<Exclude<LandingViewMode, 'home'>, RouteViewHeader>
           <section class="py-20 px-6 min-h-[420px]" aria-hidden="true"></section>
         }
         @defer (hydrate on viewport) {
-          <app-testimonial-slider />
+          <app-root-hub-proof />
         } @placeholder {
           <section class="py-20 px-6 min-h-[380px]" aria-hidden="true"></section>
         }
@@ -178,21 +123,9 @@ const VIEW_HEADER_MAP: Record<Exclude<LandingViewMode, 'home'>, RouteViewHeader>
         <app-hero-section />
 
         @defer (hydrate on viewport) {
-          <app-value-proposition />
+          <app-root-hub-proof />
         } @placeholder {
-          <section class="py-20 px-6 min-h-[480px]" aria-hidden="true"></section>
-        }
-
-        @defer (hydrate on viewport) {
-          <app-bento-grid />
-        } @placeholder {
-          <section class="py-20 px-6 min-h-[420px]" aria-hidden="true"></section>
-        }
-
-        @defer (hydrate on viewport) {
-          <app-testimonial-slider />
-        } @placeholder {
-          <section class="py-20 px-6 min-h-[380px]" aria-hidden="true"></section>
+          <section class="py-20 px-6 min-h-[520px]" aria-hidden="true"></section>
         }
 
         @defer (hydrate on viewport) {
@@ -212,6 +145,7 @@ const VIEW_HEADER_MAP: Record<Exclude<LandingViewMode, 'home'>, RouteViewHeader>
 })
 export class LandingHomePage {
   private readonly routeStore = inject(LandingRouteAndStateStore);
+  readonly localeStore = inject(LocaleStore);
   readonly slug = input<string>();
 
   readonly viewMode = computed<LandingViewMode>(() => {
@@ -222,9 +156,9 @@ export class LandingHomePage {
     return 'home';
   });
 
-  readonly activeHeader = computed<RouteViewHeader | null>(() => {
+  readonly activeHeader = computed<ViewHeaderModeCopy | null>(() => {
     const mode = this.viewMode();
-    return mode === 'home' ? null : VIEW_HEADER_MAP[mode];
+    return mode === 'home' ? null : this.localeStore.bundle().viewHeaders.modes[mode];
   });
 
   constructor() {

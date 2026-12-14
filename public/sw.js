@@ -1,11 +1,11 @@
-const CACHE_NAME = 'sovereign-edge-v1';
+const CACHE_NAME = 'sovereign-edge-v2';
 const STATIC_ASSETS = [
   '/',
   '/manifest.webmanifest',
   '/icon.svg',
-  '/src/assets/images/hero_sovereign_architecture_1795349681508.jpg',
-  '/src/assets/images/bento_local_inference_1795349680667.jpg',
-  '/src/assets/images/enterprise_vault_studio_1795357996046.jpg',
+  '/src/assets/images/hero_sovereign_architecture_1795349681508-768w.webp',
+  '/src/assets/images/bento_local_inference_1795349680667-768w.webp',
+  '/src/assets/images/enterprise_vault_studio_1795357996046-768w.webp',
 ];
 
 self.addEventListener('install', (event) => {
@@ -58,7 +58,7 @@ self.addEventListener('fetch', (event) => {
 
   if (url.pathname.startsWith('/api/')) return;
 
-  // Cache-first for immutable image assets
+  // Cache-first for static image and hashed script assets
   if (url.pathname.startsWith('/src/assets/')) {
     event.respondWith(
       caches.match(request).then(

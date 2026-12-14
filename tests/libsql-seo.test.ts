@@ -282,6 +282,31 @@ describe('LibSQL Edge i18n Store, Rate Limiter & Lead Capture API', () => {
       expect(notFoundRes.status).toBe(404);
       const notFoundJson = (await notFoundRes.json()) as { error: string };
       expect(notFoundJson.error).toBe('API endpoint not found.');
+
+      // 11. SEO crawler endpoints, image sitemap, and 301 trailing-slash redirect
+      const robotsRes = await fetch(`${baseUrl}/robots.txt`);
+      expect(robotsRes.status).toBe(200);
+      const robotsTxt = await robotsRes.text();
+      expect(robotsTxt).toContain('Disallow: /assets/aistudio/');
+      expect(robotsTxt).toContain('Sitemap:');
+
+      const sitemapRes = await fetch(`${baseUrl}/sitemap.xml`);
+      expect(sitemapRes.status).toBe(200);
+      const sitemapXml = await sitemapRes.text();
+      expect(sitemapXml).toContain('bento_local_inference_1795349680667-1376w.webp');
+      expect(sitemapXml).toContain('enterprise_vault_studio_1795357996046-1376w.webp');
+      expect(sitemapXml).toContain('hreflang="en-CA"');
+      for (const pillar of ['/platform', '/pricing', '/compute', '/power', '/defense', '/materials']) {
+        expect(sitemapXml).toContain(`${pillar}</loc>`);
+      }
+
+      const slashRes = await fetch(`${baseUrl}/sitemap/`, { redirect: 'manual' });
+      expect(slashRes.status).toBe(301);
+
+      const esBundle = await getLocalizedBundle('es-ES');
+      expect(esBundle.bento.heading).not.toContain('Three Pillars');
+      expect(esBundle.valueProps.tabs[0]?.title).toBeTruthy();
+      expect(esBundle.valueProps.tabs[0]?.title).not.toContain('Direct-to-Facility');
     } finally {
       server.close();
     }

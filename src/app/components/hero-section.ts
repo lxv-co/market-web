@@ -1,5 +1,7 @@
 import { DOCUMENT, NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import type { SupportedLocale } from '../core/enterprise-i18n.model';
 import { LeadBotService } from '../core/lead-bot.service';
 import { LocaleStore } from '../core/locale.store';
 import { TablerIcon } from './tabler-icon';
@@ -7,29 +9,30 @@ import { TablerIcon } from './tabler-icon';
 @Component({
   selector: 'app-hero-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TablerIcon, NgOptimizedImage],
+  imports: [TablerIcon, NgOptimizedImage, RouterLink],
   template: `
     <section aria-labelledby="hero-heading" class="relative pt-14 pb-20 px-6 overflow-hidden">
       <div class="max-w-7xl mx-auto space-y-10 relative z-10">
-        <!-- Hero Toolbar: Locale Switcher -->
+        <!-- Hero Toolbar: Crawlable Locale Switcher -->
         <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
           <p class="text-xs font-medium tracking-wider text-[#3EB991]">
             {{ localeStore.bundle().hero.eyebrow }}
           </p>
 
-          <div class="flex items-center gap-2" role="group" [attr.aria-label]="localeStore.bundle().hero.languageLabel">
+          <nav class="flex items-center gap-2" [attr.aria-label]="localeStore.bundle().hero.languageLabel">
             <app-tabler-icon name="globe" [size]="15" iconClass="text-[#8C94A8]" />
             <span class="text-xs text-[#8C94A8] hidden sm:inline">
               {{ localeStore.bundle().hero.languageLabel }}:
             </span>
             <div class="flex items-center gap-1 p-1 rounded-lg bg-[#12141A] border border-white/10">
               @for (loc of localeStore.availableLocales(); track loc.code) {
-                <button
-                  type="button"
-                  (click)="localeStore.setLocale(loc.code)"
-                  [attr.aria-pressed]="localeStore.activeLocale() === loc.code"
+                <a
+                  [href]="localeHref(loc.code)"
+                  (click)="switchLocale(loc.code, $event)"
+                  [attr.hreflang]="loc.hreflang"
+                  [attr.aria-current]="localeStore.activeLocale() === loc.code ? 'true' : null"
                   [attr.aria-label]="loc.nativeName"
-                  class="px-2.5 py-1 rounded text-xs font-mono uppercase transition-colors cursor-pointer whitespace-nowrap"
+                  class="px-2.5 py-1 rounded text-xs font-mono uppercase transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3EB991]"
                   [class.bg-[#3EB991]]="localeStore.activeLocale() === loc.code"
                   [class.text-[#0D0E12]]="localeStore.activeLocale() === loc.code"
                   [class.font-semibold]="localeStore.activeLocale() === loc.code"
@@ -37,10 +40,10 @@ import { TablerIcon } from './tabler-icon';
                   [class.hover:text-[#F5FFFA]]="localeStore.activeLocale() !== loc.code"
                 >
                   {{ loc.code }}
-                </button>
+                </a>
               }
             </div>
-          </div>
+          </nav>
         </div>
 
         <!-- Main 12-Column Split -->
@@ -67,16 +70,15 @@ import { TablerIcon } from './tabler-icon';
                 (click)="scrollToSection('agent-studio', $event)"
                 class="bg-[#3EB991] hover:bg-[#34a37f] text-[#0D0E12] font-semibold px-6 py-3 rounded-lg transition-colors glow-patina inline-flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5FFFA]"
               >
-                <app-tabler-icon name="send" [size]="18" />
+                <app-tabler-icon name="shield-lock" [size]="18" />
                 <span>{{ localeStore.bundle().hero.primaryCta }}</span>
               </a>
               <a
-                href="#capabilities"
-                (click)="scrollToSection('capabilities', $event)"
+                routerLink="/platform"
                 class="roman-glass hover:bg-[#1f1f24] text-[#F5FFFA] font-medium px-6 py-3 rounded-lg transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#20B2AA]"
               >
-                <app-tabler-icon name="arrow-right" [size]="18" iconClass="text-[#20B2AA]" />
                 <span>{{ localeStore.bundle().hero.secondaryCta }}</span>
+                <app-tabler-icon name="arrow-right" [size]="18" iconClass="text-[#20B2AA]" />
               </a>
             </div>
           </div>
@@ -88,15 +90,15 @@ import { TablerIcon } from './tabler-icon';
                 @if (!heroImageFailed()) {
                   <img
                     ngSrc="/src/assets/images/hero_sovereign_architecture_1795349681508.jpg"
+                    ngSrcset="480w, 768w, 1024w, 1376w"
                     [alt]="localeStore.bundle().seo.imageAlt"
-                    width="1376"
-                    height="768"
+                    fill
                     sizes="(max-width: 1024px) 100vw, 42vw"
                     priority
                     decoding="sync"
                     referrerpolicy="no-referrer"
                     (error)="heroImageFailed.set(true)"
-                    class="w-full h-full object-cover"
+                    class="object-cover"
                   />
                 } @else {
                   <div class="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-gradient-to-br from-[#121317] via-[#1a1b20] to-[#0d0e12]">
@@ -121,17 +123,16 @@ import { TablerIcon } from './tabler-icon';
           </div>
         </div>
 
-        <!-- Full-Width Buyer-Track Routing Strip -->
+        <!-- Full-Width Fast Pillar Routing Strip (<10s Navigation) -->
         <div
           class="roman-glass rounded-xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-4"
           role="region"
-          aria-label="Partnership tracks"
+          [attr.aria-label]="localeStore.bundle().contact.scopeLabel"
         >
-          @for (metric of localeStore.bundle().hero.metrics; track metric.value; let first = $first) {
-            <button
-              type="button"
-              (click)="selectBuyerTrack(metric.targetScope)"
-              [class]="first ? 'text-left p-3 rounded-lg hover:bg-white/5 transition-colors space-y-1.5 cursor-pointer group' : 'text-left p-3 rounded-lg hover:bg-white/5 transition-colors space-y-1.5 sm:border-l sm:border-white/10 sm:pl-6 cursor-pointer group'"
+          @for (metric of localeStore.bundle().hero.metrics; track metric.value; let first = $first; let idx = $index) {
+            <a
+              [routerLink]="routeForMetricIndex(idx)"
+              [class]="first ? 'text-left p-3 rounded-lg hover:bg-white/5 transition-colors space-y-1.5 cursor-pointer group block' : 'text-left p-3 rounded-lg hover:bg-white/5 transition-colors space-y-1.5 sm:border-l sm:border-white/10 sm:pl-6 cursor-pointer group block'"
             >
               <div class="flex items-center justify-between gap-2">
                 <span class="font-heading text-lg font-bold text-[#F5FFFA] group-hover:text-[#3EB991] transition-colors">
@@ -144,7 +145,7 @@ import { TablerIcon } from './tabler-icon';
                 />
               </div>
               <p class="text-xs text-[#8C94A8] leading-relaxed">{{ metric.label }}</p>
-            </button>
+            </a>
           }
         </div>
       </div>
@@ -155,11 +156,30 @@ export class HeroSection {
   readonly localeStore = inject(LocaleStore);
   private readonly leadBot = inject(LeadBotService);
   private readonly doc = inject(DOCUMENT);
+  private readonly router = inject(Router, { optional: true });
   readonly heroImageFailed = signal(false);
+
+  localeHref(code: SupportedLocale): string {
+    const rawPath = this.router?.url.split('?')[0]?.split('#')[0] || '/';
+    return code === 'en' ? rawPath : `${rawPath}?lang=${code}`;
+  }
+
+  switchLocale(code: SupportedLocale, event: Event): void {
+    event.preventDefault();
+    void this.localeStore.setLocale(code);
+    if (this.doc.defaultView?.history) {
+      this.doc.defaultView.history.replaceState(null, '', this.localeHref(code));
+    }
+  }
 
   scrollToSection(sectionId: string, event: Event): void {
     event.preventDefault();
     this.doc.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  routeForMetricIndex(idx: number): string {
+    const routes = ['/pricing', '/compute', '/defense'];
+    return routes[idx] ?? '/platform';
   }
 
   selectBuyerTrack(targetScope?: string): void {

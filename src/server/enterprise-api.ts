@@ -1,11 +1,13 @@
 import { createAdaptorServer, type ServerType } from '@hono/node-server';
 import { Hono, type Context } from 'hono';
+import { compress } from 'hono/compress';
 import { etag } from 'hono/etag';
 import { createMiddleware } from 'hono/factory';
 import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 import { timeout } from 'hono/timeout';
 import { timing, wrapTime, type TimingVariables } from 'hono/timing';
+import { trimTrailingSlash } from 'hono/trailing-slash';
 import { timingSafeEqual } from 'node:crypto';
 import { normalizeLocale, SUPPORTED_LOCALES } from '../app/core/default-i18n.data';
 import {
@@ -27,6 +29,12 @@ import {
 
 const SITEMAP_PATHS = [
   '/',
+  '/platform',
+  '/pricing',
+  '/compute',
+  '/power',
+  '/defense',
+  '/materials',
   '/l/architecture',
   '/l/benchmarks',
   '/l/lead-studio',
@@ -38,6 +46,53 @@ const SITEMAP_PATHS = [
   '/sitemap',
 ];
 
+const SITEMAP_LASTMOD = '2026-12-13';
+
+const SITEMAP_IMAGE_MAP: Record<string, { file: string; title: string }[]> = {
+  '/': [
+    {
+      file: '/src/assets/images/hero_sovereign_architecture_1795349681508-1376w.webp',
+      title: 'LXV Inc. (Λ Ξ V) Autonomous Infrastructure & Compute Node',
+    },
+    {
+      file: '/src/assets/images/bento_local_inference_1795349680667-1376w.webp',
+      title: 'Direct Liquid Cooling & Thermal Handoff Assembly',
+    },
+    {
+      file: '/src/assets/images/enterprise_vault_studio_1795357996046-1376w.webp',
+      title: 'Calgary Executive Briefing & Technical Diligence Studio',
+    },
+  ],
+  '/compute': [
+    {
+      file: '/src/assets/images/bento_local_inference_1795349680667-1376w.webp',
+      title: 'Canadian Bare-Metal Compute Custody & $0/TB Outbound Egress',
+    },
+  ],
+  '/power': [
+    {
+      file: '/src/assets/images/hero_sovereign_architecture_1795349681508-1376w.webp',
+      title: 'Behind-the-Meter Baseload Power Pads',
+    },
+  ],
+  '/l/architecture': [
+    {
+      file: '/src/assets/images/hero_sovereign_architecture_1795349681508-1376w.webp',
+      title: 'LXV Inc. (Λ Ξ V) Closed-Loop Corridor Topology',
+    },
+    {
+      file: '/src/assets/images/bento_local_inference_1795349680667-1376w.webp',
+      title: 'Direct Liquid Cooling & Canadian Inference Node',
+    },
+  ],
+  '/l/benchmarks': [
+    {
+      file: '/src/assets/images/enterprise_vault_studio_1795357996046-1376w.webp',
+      title: 'Calgary Technical Diligence & Pilot Verification Studio',
+    },
+  ],
+};
+
 function escapeXml(raw: string): string {
   return raw
     .replace(/&/g, '&amp;')
@@ -45,6 +100,15 @@ function escapeXml(raw: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
+}
+
+function isAllowedPublicHost(rawHost: string): boolean {
+  const hostNoPort = rawHost.split(':')[0]?.toLowerCase() ?? '';
+  return (
+    hostNoPort === 'lxv.app' ||
+    hostNoPort === 'www.lxv.app' ||
+    hostNoPort.endsWith('.run.app')
+  );
 }
 
 function resolvePublicOrigin(c: Context): string {
@@ -63,7 +127,7 @@ function resolvePublicOrigin(c: Context): string {
   const hostHeader = (c.req.header('x-forwarded-host') || c.req.header('host') || '')
     .replace(/[^\w.:-]/g, '')
     .slice(0, 128);
-  if (!hostHeader || hostHeader.includes('localhost') || hostHeader.includes('127.0.0.1')) {
+  if (!hostHeader || !isAllowedPublicHost(hostHeader)) {
     return 'https://lxv.app';
   }
   const proto = c.req.header('x-forwarded-proto') === 'https' ? 'https' : 'http';
@@ -116,6 +180,8 @@ const apiObservabilityMiddleware = createMiddleware<{ Variables: TimingVariables
 export function createEnterpriseHonoApp(): Hono<{ Variables: TimingVariables }> {
   const app = new Hono<{ Variables: TimingVariables }>();
 
+  app.use('*', compress());
+  app.use('*', trimTrailingSlash({ alwaysRedirect: true }));
   app.use('*', timing({ totalDescription: 'Total Edge Response' }));
   app.use(
     '*',
@@ -163,6 +229,7 @@ export function createEnterpriseHonoApp(): Hono<{ Variables: TimingVariables }> 
       'Allow: /legal/',
       'Allow: /sitemap',
       'Disallow: /api/',
+      'Disallow: /assets/aistudio/',
       '',
       'User-agent: GPTBot',
       'Allow: /',
@@ -184,7 +251,6 @@ export function createEnterpriseHonoApp(): Hono<{ Variables: TimingVariables }> 
 
   app.get('/sitemap.xml', (c) => {
     const origin = resolvePublicOrigin(c);
-    const lastMod = new Date().toISOString().slice(0, 10);
     const lines: string[] = [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
@@ -192,26 +258,32 @@ export function createEnterpriseHonoApp(): Hono<{ Variables: TimingVariables }> 
 
     for (const path of SITEMAP_PATHS) {
       const loc = `${origin}${path}`;
-      const priority = path === '/' ? '1.0' : path.startsWith('/l/') ? '0.9' : '0.6';
+      const isPillar =
+        path === '/platform' ||
+        path === '/pricing' ||
+        path === '/compute' ||
+        path === '/power' ||
+        path === '/defense' ||
+        path === '/materials';
+      const priority = path === '/' ? '1.0' : isPillar ? '0.9' : path.startsWith('/l/') ? '0.8' : '0.6';
       lines.push('  <url>');
       lines.push(`    <loc>${escapeXml(loc)}</loc>`);
-      lines.push(`    <lastmod>${lastMod}</lastmod>`);
+      lines.push(`    <lastmod>${SITEMAP_LASTMOD}</lastmod>`);
       lines.push('    <changefreq>weekly</changefreq>');
       lines.push(`    <priority>${priority}</priority>`);
       for (const locale of SUPPORTED_LOCALES) {
-        const href = `${origin}${path}${path.includes('?') ? '&' : '?'}lang=${locale.code}`;
+        const href = locale.code === 'en' ? loc : `${loc}${loc.includes('?') ? '&' : '?'}lang=${locale.code}`;
         lines.push(
           `    <xhtml:link rel="alternate" hreflang="${escapeXml(locale.hreflang)}" href="${escapeXml(href)}" />`,
         );
       }
       lines.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(loc)}" />`);
 
-      if (path === '/' || path === '/l/architecture') {
-        const imgUrl = `${origin}/src/assets/images/hero_sovereign_architecture_1795349681508.jpg`;
-        const imgTitle = escapeXml('LXV Inc. (Λ Ξ V) Autonomous Infrastructure & Compute Node');
+      const images = SITEMAP_IMAGE_MAP[path] ?? [];
+      for (const img of images) {
         lines.push('    <image:image>');
-        lines.push(`      <image:loc>${escapeXml(imgUrl)}</image:loc>`);
-        lines.push(`      <image:title>${imgTitle}</image:title>`);
+        lines.push(`      <image:loc>${escapeXml(`${origin}${img.file}`)}</image:loc>`);
+        lines.push(`      <image:title>${escapeXml(img.title)}</image:title>`);
         lines.push('    </image:image>');
       }
 

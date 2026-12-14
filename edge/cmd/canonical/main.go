@@ -2,11 +2,13 @@ package main
 
 import (
 	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 )
 
@@ -85,7 +87,20 @@ func main() {
 		w.Write([]byte("OK"))
 	})
 
-	secret := []byte("production-canonical-hmac-secret-key")
+	var secret []byte
+	if envKey := strings.TrimSpace(os.Getenv("CANONICAL_HMAC_KEY")); len(envKey) >= 32 {
+		sum := sha256.Sum256([]byte(envKey))
+		secret = sum[:]
+	} else {
+		if strings.EqualFold(os.Getenv("APP_ENV"), "production") || strings.EqualFold(os.Getenv("NODE_ENV"), "production") {
+			panic("CANONICAL_HMAC_KEY must be set (>= 32 chars) in production")
+		}
+		var devBuf [32]byte
+		if _, err := rand.Read(devBuf[:]); err != nil {
+			panic(err)
+		}
+		secret = devBuf[:]
+	}
 	allowlist := []string{"/", "/l/*", "/legal/*", "/sitemap"}
 
 	handler := CanonicalSigMiddleware(secret, allowlist)(mux)
