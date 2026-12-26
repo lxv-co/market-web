@@ -38,9 +38,9 @@ export interface RouteSeoMeta {
 const ROUTE_META_MAP: Record<LandingRoutePath, RouteSeoMeta> = {
   '/': {
     path: '/',
-    title: 'LXV Inc. (Λ Ξ V) | Defense · Energy · Compute',
+    title: `LXV Inc. (Λ Ξ V) | Alberta Infrastructure Partnerships`,
     description:
-      'LXV Inc. (Λ Ξ V | Defense | Energy | Compute) is an Alberta-based deep-technology, critical minerals, and autonomous infrastructure enterprise operating under the corporate mark Λ Ξ V.',
+      'LXV Inc. (Λ Ξ V) is an Alberta-based deep-technology and autonomous infrastructure enterprise. We partner with capital providers, compute buyers, mineral offtakers, and municipal stakeholders to deploy closed-loop clean infrastructure on repurposed industrial corridors — under mutual NDA and Canadian data residency.',
     sectionAnchor: null,
   },
   '/l/architecture': {
@@ -61,7 +61,7 @@ const ROUTE_META_MAP: Record<LandingRoutePath, RouteSeoMeta> = {
     path: '/l/lead-studio',
     title: 'Executive Briefing & NDA Data Room | LXV Inc. (Λ Ξ V)',
     description:
-      'Request an executive deep-technology infrastructure briefing with LXV Inc. (Λ Ξ V | Defense | Energy | Compute).',
+      'Request an executive deep-technology infrastructure briefing with LXV Inc. (Λ Ξ V).',
     sectionAnchor: 'agent-studio',
   },
 };

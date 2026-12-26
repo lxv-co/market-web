@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { LocaleStore } from '../core/locale.store';
 
 @Component({
   selector: 'app-lxv-brand',
@@ -12,7 +13,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     <span class="hidden sm:inline-flex items-center gap-1.5 border-l border-white/15 pl-2.5 text-xs font-body font-semibold tracking-wider text-[#CFD2DC]">
       <span class="font-heading font-bold text-[#F5FFFA]">LXV Inc.</span>
       @if (showPillars()) {
-        <span class="text-[#8C94A8] font-normal text-[11px]">| Defense · Energy · Compute</span>
+        <span class="text-[#8C94A8] font-normal text-[11px]">| {{ localeStore.bundle().organization.brandPillars }}</span>
       }
     </span>
   }
@@ -20,6 +21,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   `,
 })
 export class LxvBrand {
+  readonly localeStore = inject(LocaleStore);
   readonly showDetails = input<boolean>(true);
   readonly showPillars = input<boolean>(true);
 }

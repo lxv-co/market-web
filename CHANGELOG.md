@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-26 — Business-owner language + defense moved off main page (`default-i18n.data.ts`, `landing-home-page.ts`, `lxv-brand.ts`, `top-nav.ts`, `footer-bar.ts`, `seo-meta.service.ts`, `landing-route-state.store.ts`, `structured-data.service.ts`, `enterprise-i18n.model.ts`)
+
+### Added
+- **`src/app/core/default-i18n.data.ts`**: new `defense` section (`DefenseSectionCopy`) feeding the dedicated `/l/defense` page — air-gapped, defense-grade briefing details gated to a non-main page under mutual NDA.
+- **`src/app/core/enterprise-i18n.model.ts`**: `DefenseSectionCopy` interface + `defense: DefenseSectionCopy` on `EnterpriseLocaleBundle`.
+- **`src/app/pages/landing-home-page.ts`**: new `defense` view mode (`/l/defense`) with defense header map entry, defense details section (eyebrow/heading/summary/subtext/pillars/CTA), hero + lead capture; injected `LocaleStore` + `DOCUMENT` + `scrollToSection()`.
+
+### Modified
+- **`src/app/core/default-i18n.data.ts`** (`EN_BUNDLE` + FR/DE/ES overrides): homepage now business-owner focused — removed "Defense · Energy · Compute" from hero eyebrow/subheadline, SEO metaTitle/metaDescription, organization brandPillars/tagline; removed `Specialized Cold-Climate & Defense Systems (Under NDA)` from contact serviceScopes; rewrote hero headline to "Infrastructure Built for Business Outcomes"; value-prop/tab/bullets/testimonials/FAQ reframed to outcomes (predictable costs, faster interconnection, Canadian data residency, confidential diligence under mutual NDA, risk reduction).
+- **`src/app/components/lxv-brand.ts`**, **`top-nav.ts`**, **`footer-bar.ts`**: brand pillars now rendered from `organization.brandPillars` (no hardcoded Defense).
+- **`src/app/core/seo-meta.service.ts`**, **`landing-route-state.store.ts`**, **`structured-data.service.ts`**: removed Defense from sitemap description, homepage/lead-studio meta, and JSON-LD `knowsAbout`.
+
+### Verification
+- `bunx ng test --watch=false` **59 pass / 6 files**; `bun test tests` **173 pass / 9 files**; `bun run typecheck`; `bun run lint`. No git commit. `edge/` Go `internal/cache/lrfu.go:77` pre-existing out of scope.
+
 ## 2026-11-30 — `GuidesPage` `/guides/:slug` `guides-page.ts` / `guides-page.spec.ts` (Task 9, TDD)
 
 ### Added

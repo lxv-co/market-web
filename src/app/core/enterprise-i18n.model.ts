@@ -90,6 +90,15 @@ export interface FaqSectionCopy {
   items: FaqItem[];
 }
 
+export interface DefenseSectionCopy {
+  eyebrow: string;
+  heading: string;
+  summary: string;
+  pillars: string[];
+  cta: string;
+  subtext: string;
+}
+
 export interface ContactFormCopy {
   eyebrow: string;
   heading: string;
@@ -174,6 +183,7 @@ export interface EnterpriseLocaleBundle {
   valueProps: ValuePropSectionCopy;
   testimonials: TestimonialSectionCopy;
   faq: FaqSectionCopy;
+  defense: DefenseSectionCopy;
   contact: ContactFormCopy;
   cookieConsent: CookieConsentCopy;
   legal: Record<LegalDocSlug, LegalDocumentCopy>;

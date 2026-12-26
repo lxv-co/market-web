@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BentoGrid } from '../components/bento-grid';
@@ -8,6 +9,7 @@ import { TablerIcon } from '../components/tabler-icon';
 import { TestimonialSliderSection } from '../components/testimonial-slider';
 import { ValuePropositionSection } from '../components/value-proposition';
 import { LandingRouteAndStateStore, normalizeLandingPath } from '../core/landing-route-state.store';
+import { LocaleStore } from '../core/locale.store';
 
 type LandingViewMode =
   | 'home'
@@ -15,6 +17,7 @@ type LandingViewMode =
   | 'benchmarks'
   | 'lead-studio'
   | 'capabilities'
+  | 'defense'
   | 'faq';
 
 interface RouteViewHeader {
@@ -48,6 +51,18 @@ const VIEW_HEADER_MAP: Record<Exclude<LandingViewMode, 'home'>, RouteViewHeader>
       'AER & Provincial Watershed Alignment',
       'Canadian Data Residency Architecture',
       '180-Day Cold-Climate Validation Gate',
+    ],
+  },
+  defense: {
+    eyebrow: 'Infrastructure · Air-Gapped & Defense-Grade',
+    breadcrumb: 'Defense Briefings',
+    title: 'Defense & Critical Infrastructure Briefings',
+    summary:
+      'Air-gapped, defense-grade infrastructure for qualified government and critical-infrastructure counterparts. Deployment details, site identifiers, and engineering controls are disclosed solely under executed mutual NDA.',
+    pillars: [
+      'Air-Gapped & Defense-Grade Environments',
+      'Canadian Data Residency & Compute',
+      'Mutual NDA Technical Data Room',
     ],
   },
   'lead-studio': {
@@ -91,6 +106,7 @@ const VIEW_ROUTE_MAP: Record<LandingViewMode, string> = {
   benchmarks: '/l/benchmarks',
   'lead-studio': '/l/lead-studio',
   capabilities: '/capabilities',
+  defense: '/l/defense',
   faq: '/faq',
 };
 
@@ -190,6 +206,60 @@ const VIEW_ROUTE_MAP: Record<LandingViewMode, string> = {
         }
       }
 
+      @case ('defense') {
+        <app-hero-section />
+
+        @defer (hydrate on viewport) {
+          <section class="py-20 px-6 roman-glass rounded-xl overflow-hidden">
+            <div class="max-w-7xl mx-auto space-y-10">
+              <div class="max-w-3xl space-y-4">
+                <p class="text-xs font-medium tracking-wider text-[#3EB991]">
+                  {{ localeStore.bundle().defense.eyebrow }}
+                </p>
+                <h2 class="font-heading text-3xl sm:text-4xl font-bold text-[#F5FFFA] tracking-tight">
+                  {{ localeStore.bundle().defense.heading }}
+                </h2>
+                <p class="text-[#CFD2DC] font-light leading-relaxed max-w-[70ch]">
+                  {{ localeStore.bundle().defense.summary }}
+                </p>
+                <p class="text-[#8C94A8] text-sm font-light leading-relaxed max-w-[70ch] mt-3">
+                  {{ localeStore.bundle().defense.subtext }}
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-white/10">
+                @for (pillar of localeStore.bundle().defense.pillars; track pillar) {
+                  <div class="roman-glass rounded-xl p-6">
+                    <p class="text-sm text-[#E3E2E7] font-light leading-relaxed">
+                      {{ pillar }}
+                    </p>
+                  </div>
+                }
+              </div>
+
+              <div class="pt-8 flex items-center gap-4">
+                <a
+                  href="#agent-studio"
+                  (click)="scrollToSection('agent-studio', $event)"
+                  class="bg-[#3EB991] hover:bg-[#34a37f] text-[#0D0E12] font-semibold px-6 py-3 rounded-lg transition-colors glow-patina inline-flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5FFFA]"
+                >
+                  <app-tabler-icon name="send" [size]="18" />
+                  <span>{{ localeStore.bundle().defense.cta }}</span>
+                </a>
+              </div>
+            </div>
+          </section>
+        } @placeholder {
+          <section class="py-20 px-6 min-h-[560px]" aria-hidden="true"></section>
+        }
+
+        @defer (hydrate on viewport) {
+          <app-lead-capture />
+        } @placeholder {
+          <section class="py-20 px-6 min-h-[540px]" aria-hidden="true"></section>
+        }
+      }
+
       @case ('faq') {
         <app-hero-section />
 
@@ -270,6 +340,8 @@ const VIEW_ROUTE_MAP: Record<LandingViewMode, string> = {
 })
 export class LandingHomePage {
   private readonly routeStore = inject(LandingRouteAndStateStore);
+  readonly localeStore = inject(LocaleStore);
+  private readonly doc = inject(DOCUMENT);
   readonly slug = input<string>();
 
   readonly viewMode = computed<LandingViewMode>(() => {
@@ -281,6 +353,11 @@ export class LandingHomePage {
     const mode = this.viewMode();
     return mode === 'home' ? null : VIEW_HEADER_MAP[mode];
   });
+
+  scrollToSection(sectionId: string, event: Event): void {
+    event.preventDefault();
+    this.doc.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+  }
 
   constructor() {
     effect(() => {

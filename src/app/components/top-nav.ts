@@ -136,7 +136,7 @@ import { TablerIcon } from './tabler-icon';
         >
           <div class="px-2 py-1.5 flex items-center justify-between text-xs border-b border-white/5 mb-1 font-mono">
             <span class="text-[#3EB991] font-bold tracking-widest text-base font-heading">Λ Ξ V</span>
-            <span class="text-[11px] uppercase tracking-wider text-[#CFD2DC]">Defense · Energy · Compute</span>
+            <span class="text-[11px] uppercase tracking-wider text-[#CFD2DC]">{{ localeStore.bundle().organization.brandPillars }}</span>
           </div>
           <a
             routerLink="/l/architecture"

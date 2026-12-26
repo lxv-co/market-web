@@ -47,4 +47,6 @@
 
 - [x] **LANDING-003**: Polish landing page — visual-first home (less text, more images), gradient overlay glows + hover scale on all image containers, better fallback states, clean VIEW_ROUTE_MAP path logic. Committed 5d6bc27.
 
+- [x] **LANDING-004**: Business-owner language on main page; defense details moved to dedicated `/l/defense` page. Rewrote EN_BUNDLE hero/value-prop/testimonials/FAQ/contact/organization/seo copy for business outcomes (predictable costs, interconnection speed, data residency, confidential NDA diligence, risk reduction); removed "Defense · Energy · Compute" from homepage hero eyebrow/subheadline, SEO metaTags, brandPillars/tagline, contact serviceScopes, sitemap description, route meta, JSON-LD knowsAbout; hardcoded pillar strings in lxv-brand/top-nav/footer-bar now read `organization.brandPillars`; added `defense` view mode + `defense` i18n section + `DefenseSectionCopy` model. `bunx ng test --watch=false` 59/6; `bun test tests` 173/9; typecheck; lint.
+
 - [x] **BLOG-001**: Blog feature — LibSQL `blog_posts` table (_schema_version 4), Hono API (`/api/blog/:slug`, `/api/blog/`, `/api/admin/blog/:slug`), Angular pages (`blog-list-page`, `blog-post-page`), routes (`/blog`, `/blog/:slug`), nav link, tabler icons (`clock`, `arrow-left`). Inaugural post seeded as draft: "The Rise and Collapse of Joy Ho's: A 26-Year Record." Committed.

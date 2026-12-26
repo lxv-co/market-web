@@ -24,9 +24,9 @@ export function normalizeLocale(value: string | null | undefined): SupportedLoca
 export const EN_BUNDLE: EnterpriseLocaleBundle = {
   locale: SUPPORTED_LOCALES[0],
   seo: {
-    metaTitle: 'LXV Inc. (Λ Ξ V) | Defense · Energy · Compute | Alberta Deep Technology',
+    metaTitle: 'LXV Inc. (Λ Ξ V) | Alberta Infrastructure Partnerships',
     metaDescription:
-      'LXV Inc. (Λ Ξ V | Defense | Energy | Compute) is an Alberta-based deep-technology, critical minerals, and autonomous infrastructure enterprise operating under the corporate mark Λ Ξ V.',
+      'LXV Inc. (Λ Ξ V) is an Alberta-based deep-technology and autonomous infrastructure enterprise. We partner with capital providers, compute buyers, mineral offtakers, and municipal stakeholders to deploy closed-loop clean infrastructure on repurposed industrial corridors — under mutual NDA and Canadian data residency.',
     ogSiteName: 'LXV Inc. (Λ Ξ V)',
     imageAlt: 'Obsidian glass monoliths and modular sovereign compute hardware infrastructure',
     professionalServiceType: 'Deep Technology, Critical Minerals & Autonomous Infrastructure',
@@ -42,11 +42,11 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
     skipToContent: 'Skip to main content',
   },
   hero: {
-    eyebrow: 'Λ Ξ V · Defense | Energy | Compute · Alberta Sovereign Infrastructure',
-    headlineLead: 'Alberta Deep Technology, Critical Minerals &',
-    headlineAccent: 'Autonomous Infrastructure (Λ Ξ V)',
+    eyebrow: 'Λ Ξ V · Alberta Infrastructure',
+    headlineLead: 'Infrastructure Built for',
+    headlineAccent: 'Business Outcomes',
     subheadline:
-      'LXV Inc. (Λ Ξ V | Defense | Energy | Compute) is an Alberta-based deep-technology, critical minerals, and autonomous infrastructure enterprise operating under the corporate mark Λ Ξ V. We engineer closed-loop geothermal and thermal-recovery hubs on repurposed industrial corridors—co-locating clean baseload electricity, Canadian-hosted AI compute, and low-carbon mineral processing.',
+      'LXV Inc. (Λ Ξ V) is an Alberta-based deep-technology and autonomous infrastructure enterprise. We help capital partners, compute buyers, mineral offtakers, and municipal stakeholders de-risk infrastructure investment: predictable power costs, faster interconnection on existing corridors, confidential diligence under mutual NDA, and Canadian data residency.',
     primaryCta: 'Request Executive Briefing',
     secondaryCta: 'Explore Partnership Models',
     assetCaptionTitle: 'Co-Located Clean Infrastructure · Mutual NDA Data Room',
@@ -56,7 +56,7 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
     metrics: [
       {
         value: '01 · Baseload Power',
-        label: 'Closed-loop subsurface heat recovery engineered for continuous electricity without brine withdrawal (pilot validation planned)',
+        label: 'Closed-loop subsurface heat recovery engineered for continuous power without brine withdrawal (pilot validation planned)',
         targetScope: 'Clean Baseload Power & Infrastructure Capital',
       },
       {
@@ -66,29 +66,29 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
       },
       {
         value: '03 · Critical Minerals',
-        label: 'Thermally integrated extraction co-located to cut fossil-fuel boiler heat demand and surface footprint',
+        label: 'Thermally integrated extraction co-located to cut process-heating demand and surface footprint',
         targetScope: 'Critical Minerals & Thermal Co-Location',
       },
     ],
   },
   valueProps: {
     eyebrow: 'Integrated Outcome Architecture',
-    heading: 'Built for Institutional Capital, Industrial Offtakers & Public Stakeholders',
+    heading: 'Built for Capital Partners, Compute Buyers & Municipal Stakeholders',
     subheading:
-      'Every facility couples sealed subsurface energy recovery with complementary industrial loads—eliminating vented waste heat and shortening development timelines while keeping proprietary engineering controls behind NDA.',
+      'Every facility pairs sealed subsurface energy recovery with complementary industrial loads—shortening development timelines, protecting proprietary engineering controls behind mutual NDA, and giving partners predictable costs and a clear path to revenue.',
     visualCaption: 'Executive briefing room and technical diligence environment in Calgary, Alberta',
     tabs: [
       {
         id: 'power',
         label: 'Baseload Power',
-        eyebrow: '01. Behind-the-Meter Generation',
+        eyebrow: '01. Behind-the-Meter Power',
         title: 'Closed-Loop Baseload Electricity Without Aquifer Drawdown',
         summary:
-          'Subsurface thermal recovery is engineered as a sealed, closed-loop heat-exchange system to supply continuous electricity on repurposed Alberta industrial corridors.',
+          'Sealed subsurface heat recovery supplies continuous power on repurposed Alberta industrial corridors, sited near existing transmission and fiber to shorten interconnection lead times.',
         bullets: [
-          'Avoids formation brine withdrawal for primary power generation, mitigating pressure-depletion risk',
-          'Sited near existing regional transmission and fiber corridors to shorten interconnection lead times',
-          'Paired with cold-climate energy storage engineered to support Alberta grid stability programs',
+          'Predictable behind-the-meter power costs with no formation brine withdrawal',
+          'Shortened interconnection timelines via existing regional transmission and fiber corridors',
+          'Cold-climate energy storage supports grid stability and uptime through Alberta winters',
         ],
         metricValue: 'Closed-Loop',
         metricCaption: 'Zero groundwater withdrawal for power generation (subject to pilot validation)',
@@ -99,11 +99,11 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
         eyebrow: '02. Canadian Data Residency',
         title: 'High-Density AI Compute Co-Located With Thermal Reuse',
         summary:
-          'Direct-liquid-cooled compute capacity operates inside Canada and transfers captured thermal energy directly into adjacent industrial processes rather than exhausting it.',
+          'Direct-liquid-cooled compute operates inside Canada, transferring captured thermal energy into adjacent industrial processes instead of exhausting it — structured for domestic data residency and tenancy isolation.',
         bullets: [
-          'Architected around strict Canadian data residency and physical tenancy isolation expectations',
-          'Direct liquid thermal capture reduces mechanical chiller dependency across sub-zero winters',
-          'Flexible workload scheduling supports grid ancillary responsiveness without interrupting thermal handoff',
+          'Canadian data residency and physical tenancy isolation for enterprise and public-sector workloads',
+          'Direct liquid thermal capture cuts mechanical chiller dependency across sub-zero winters',
+          'Flexible workload scheduling supports grid responsiveness without interrupting thermal handoff',
         ],
         metricValue: 'Canada-Hosted',
         metricCaption: 'Structured for domestic enterprise & public-sector data residency',
@@ -114,11 +114,11 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
         eyebrow: '03. Low-Carbon Processing',
         title: 'Thermally Integrated Direct Lithium Extraction Offtake',
         summary:
-          'Co-located extraction facilities use recovered thermal energy from compute operations to stabilize process temperatures and displace natural-gas boiler demand.',
+          'Co-located extraction uses recovered thermal energy from compute to stabilize process temperatures and displace natural-gas boiler demand, under standalone commercial offtake agreements.',
         bullets: [
           'Replaces fossil-fuel process heating with recovered site thermal output',
-          'Eliminates large-footprint surface solar evaporation ponds on agricultural land',
-          'Supports domestic Canadian critical-mineral supply chains under standalone commercial offtake agreements',
+          'Eliminates large-footprint surface evaporation ponds on agricultural land',
+          'Supports domestic Canadian critical-mineral supply chains via separate commercial offtake',
         ],
         metricValue: 'Integrated Heat',
         metricCaption: 'Engineered to cut process heating emissions (subject to 180-day pilot validation)',
@@ -129,11 +129,11 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
         eyebrow: '04. Regional Stewardship',
         title: 'Circular Water Recovery & Municipal Tax-Base Restoration',
         summary:
-          'Repurposing pre-assessed industrial sites converts dormant surface liabilities into active clean-infrastructure assets while safeguarding surrounding watersheds.',
+          'Repurposing pre-assessed industrial sites converts dormant surface liabilities into active clean-infrastructure assets while safeguarding watersheds and restoring municipal assessment value.',
         bullets: [
-          'Closed-loop water management engineered to avoid local freshwater aquifer depletion',
+          'Closed-loop water management avoids local freshwater aquifer depletion',
           'Prioritizes pre-disturbed industrial footprints outside protected natural wetlands',
-          'Structured to restore productive municipal assessment value and skilled regional trades',
+          'Restores productive municipal assessment value and skilled regional trades',
         ],
         metricValue: '180-Day Pilot',
         metricCaption: 'Multi-site cold-climate verification gated prior to commercial expansion',
@@ -144,14 +144,14 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
     eyebrow: 'Governance & Pilot Validation',
     heading: 'Disciplined Validation Before Commercial Scale',
     subheading:
-      'Every engineering model, site profile, and compliance milestone is structured for phased verification and transparent diligence under mutual NDA.',
+      'Every site profile, compliance milestone, and diligence step is structured for phased verification and transparent review under mutual NDA — protecting partner capital and timelines.',
     previousLabel: 'Previous governance checkpoint',
     nextLabel: 'Next governance checkpoint',
     items: [
       {
         id: 'regulatory-alignment',
         quote:
-          'Site transitions are structured in alignment with Alberta Energy Regulator (AER) frameworks and provincial environmental stewardship rules, prioritizing disturbed industrial pads outside natural wetlands.',
+          'Site transitions follow Alberta Energy Regulator (AER) frameworks and provincial stewardship rules, prioritizing disturbed industrial pads outside natural wetlands — reducing permitting risk for partners.',
         authorName: 'Subsurface & Regulatory Governance',
         authorRole: 'Environmental & Municipal Alignment',
         organization: 'Alberta Basin Development Program',
@@ -161,7 +161,7 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
       {
         id: 'residency-posture',
         quote:
-          'Sovereign compute clusters are architected for Canadian data residency and isolated network topologies, with security controls assessed progressively against applicable federal and enterprise baselines.',
+          'Sovereign compute clusters are architected for Canadian data residency and isolated network topologies, with controls assessed against applicable federal and enterprise baselines — giving enterprise buyers confidence in data sovereignty.',
         authorName: 'Sovereign Compute & Security Posture',
         authorRole: 'Canadian Data Residency Architecture',
         organization: 'Enterprise & Public-Sector Track',
@@ -171,7 +171,7 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
       {
         id: 'pilot-program',
         quote:
-          'Before scaling across broader lease clusters, a constrained 180-day multi-site pilot validates winter thermal stability, mineral recovery kinetics, water stewardship, and grid-ancillary reliability.',
+          'A constrained 180-day multi-site pilot validates winter thermal stability, mineral recovery, water stewardship, and grid reliability before broader expansion — de-risking capital deployment.',
         authorName: '180-Day Cold-Climate Pilot',
         authorRole: 'Phase 1 Engineering Verification',
         organization: 'Diligence & Data-Room Track',
@@ -181,48 +181,62 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
     ],
   },
   faq: {
-    eyebrow: 'Objection-Handling FAQ',
-    heading: 'Clear Answers on Maturity, Governance & IP Protection',
+    eyebrow: 'Partner FAQ',
+    heading: 'Clear Answers on Maturity, Timelines & IP Protection',
     subheading:
-      'Transparency for institutional capital, enterprise compute buyers, mineral offtakers, and Alberta community stakeholders.',
+      'Straight answers for capital partners, compute buyers, mineral offtakers, and Alberta stakeholders evaluating a briefing.',
     items: [
       {
         id: 'groundwater-safety',
-        question: 'Does closed-loop geothermal extraction cause induced seismicity or contaminate groundwater?',
+        question: 'Does closed-loop power generation affect groundwater or cause seismic risk?',
         answer:
-          'The subsurface power-generation loop is engineered as a sealed, closed-loop heat-exchange system that does not withdraw formation brines for electricity generation, mitigating reservoir pressure depletion risks associated with open-loop designs. Site-specific hydrogeological reviews remain subject to formal regulatory approval.',
+          'The subsurface loop is a sealed, closed-loop heat-exchange system that does not withdraw formation brines for power generation, mitigating reservoir pressure risks. Site-specific hydrogeological reviews remain subject to formal regulatory approval.',
       },
       {
         id: 'pilot-maturity',
-        question: 'Have all performance, yield, and uptime projections been commercially proven?',
+        question: 'Have performance and uptime projections been commercially proven?',
         answer:
-          'No—current engineering models combine published Alberta Geological Survey (AGS) and Alberta Energy Regulator (AER) context with deterministic process modeling. Commercial thermal stability, mineral-extraction yields, and grid-ancillary reliability are scheduled for verification during a structured 180-day multi-site pilot prior to broader expansion.',
+          'Not yet—current models combine published Alberta Geological Survey (AGS) and Alberta Energy Regulator (AER) context with deterministic process modeling. Thermal stability, mineral yields, and grid reliability are scheduled for verification during a structured 180-day multi-site pilot before broader expansion.',
       },
       {
         id: 'independent-offtake',
-        question: 'Can enterprise buyers procure compute, mineral offtake, or capital participation independently?',
+        question: 'Can buyers procure compute, mineral offtake, or capital participation independently?',
         answer:
-          'Yes. Although the physical energy and thermal systems are co-located for efficiency, AI compute capacity, critical-mineral offtake, municipal site partnerships, and capital participation are contracted separately under standard commercial agreements.',
+          'Yes. Although energy and thermal systems are co-located for efficiency, AI compute capacity, critical-mineral offtake, municipal partnerships, and capital participation are contracted separately under standard commercial agreements.',
       },
       {
         id: 'ip-nda-access',
-        question: 'Why are site identifiers, formulas, and engineering tolerances omitted from this website?',
+        question: 'Why are site identifiers and engineering details omitted from this website?',
         answer:
-          'To protect land-acquisition strategy and proprietary process IP, specific site identifiers, thermodynamic equations, chemical parameters, and control software are not published publicly. Qualified counterparties receive access to the technical data room upon executing a mutual NDA.',
+          'To protect land-acquisition strategy and proprietary IP, site identifiers, process parameters, and control software are not published publicly. Qualified counterparties access the technical data room upon executing a mutual NDA.',
       },
       {
         id: 'privacy-compliance',
-        question: 'How do you handle Canadian privacy (PIPEDA/PIPA) and CASL rules for inquiries?',
+        question: 'How are Canadian privacy rules (PIPEDA/PIPA) and CASL handled for inquiries?',
         answer:
-          'This consultation form collects only business contact and scoping fields strictly necessary to respond to your briefing request. Ongoing electronic updates under CASL require a separate, optional opt-in that you may withdraw at any time.',
+          'This form collects only the business contact and scoping fields needed to respond to your briefing request. Optional electronic updates under CASL require a separate opt-in you may withdraw at any time.',
       },
       {
         id: 'grid-resilience',
-        question: 'How are power continuity and cold-climate operations structured against grid volatility?',
+        question: 'How is power continuity maintained through grid volatility and cold winters?',
         answer:
-          'Each facility pairs behind-the-meter closed-loop generation with cold-climate energy storage and flexible compute workload orchestration. Specific dispatch parameters, storage sizing, and redundancy testing protocols are documented in the mutual-NDA data room.',
+          'Each facility pairs behind-the-meter closed-loop generation with cold-climate energy storage and flexible compute orchestration. Dispatch parameters, storage sizing, and redundancy protocols are documented in the mutual-NDA data room.',
       },
     ],
+  },
+  defense: {
+    eyebrow: 'Infrastructure · Air-Gapped & Defense-Grade',
+    heading: 'Defense & Critical Infrastructure Briefings',
+    summary:
+      'Air-gapped, defense-grade infrastructure for qualified government and critical-infrastructure counterparts. Deployment details, site identifiers, and engineering controls are disclosed solely under executed mutual NDA.',
+    pillars: [
+      'Air-Gapped & Defense-Grade Environments',
+      'Canadian Data Residency & Compute',
+      'Mutual NDA Technical Data Room',
+    ],
+    cta: 'Request Defense Briefing',
+    subtext:
+      'Defense-track engagements are routed directly to our Calgary leadership team and handled under mutual NDA. Site-level identifiers, thermodynamic parameters, and control logic are never published publicly.',
   },
   contact: {
     eyebrow: 'Confidential Briefings & NDA Data Room',
@@ -248,7 +262,6 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
       'Critical Minerals & Thermal Co-Location',
       'Clean Baseload Power & Infrastructure Capital',
       'Municipal, Landowner & Regulatory Partnerships',
-      'Specialized Cold-Climate & Defense Systems (Under NDA)',
     ],
     budgetTiers: [
       'Pilot / Feasibility Briefing',
@@ -376,10 +389,10 @@ export const EN_BUNDLE: EnterpriseLocaleBundle = {
   organization: {
     brandName: 'LXV Inc.',
     brandMark: 'Λ Ξ V',
-    brandPillars: 'Defense | Energy | Compute',
+    brandPillars: 'Energy | Compute | Infrastructure',
     legalName: 'LXV Inc.',
     tagline:
-      'LXV Inc. (Λ Ξ V | Defense | Energy | Compute) is an Alberta-based deep-technology, critical minerals, and autonomous infrastructure enterprise operating under the corporate mark Λ Ξ V.',
+      'LXV Inc. (Λ Ξ V) is an Alberta-based deep-technology and autonomous infrastructure enterprise operating under the corporate mark Λ Ξ V.',
     email: 'briefings@lxv.app',
     phone: '+1-403-555-0148',
     streetAddress: 'Suite 1400, 333 7 Avenue SW',
@@ -396,9 +409,9 @@ export const FR_BUNDLE: EnterpriseLocaleBundle = {
   ...EN_BUNDLE,
   locale: SUPPORTED_LOCALES[3],
   seo: {
-    metaTitle: 'LXV Inc. (Λ Ξ V) | Défense · Énergie · Calcul | Haute technologie en Alberta',
+    metaTitle: 'LXV Inc. (Λ Ξ V) | Partenariats d’infrastructure en Alberta',
     metaDescription:
-      'LXV Inc. (Λ Ξ V | Défense | Énergie | Calcul) est une entreprise albertaine de technologies de pointe, minéraux critiques et infrastructures autonomes opérant sous la marque d’entreprise Λ Ξ V.',
+      'LXV Inc. (Λ Ξ V) est une entreprise albertaine de technologies de pointe et d’infrastructures autonomes. Nous nous associons à des fournisseurs de capital, des acheteurs de calcul, des partenaires miniers et des intervenants municipaux pour déployer une infrastructure propre en boucle fermée sur des corridors industriels réhabilités — sous NDA mutuel et résidence canadienne des données.',
     ogSiteName: 'LXV Inc. (Λ Ξ V)',
     imageAlt: 'Monolithes de verre fumé et modules d’infrastructure souveraine',
     professionalServiceType: 'Haute technologie, Minéraux critiques et Infrastructure autonome',
@@ -644,7 +657,7 @@ export const FR_BUNDLE: EnterpriseLocaleBundle = {
   organization: {
     ...EN_BUNDLE.organization,
     tagline:
-      'LXV Inc. (Λ Ξ V | Défense | Énergie | Calcul) est une entreprise albertaine de technologies de pointe, de minéraux critiques et d’infrastructures autonomes opérant sous la marque d’entreprise Λ Ξ V.',
+      'LXV Inc. (Λ Ξ V) est une entreprise albertaine de technologies de pointe et d’infrastructures autonomes opérant sous la marque d’entreprise Λ Ξ V.',
     copyrightNotice:
       '© 2026 LXV Inc. (Λ Ξ V). À titre informatif uniquement — ne constitue pas une offre de titres.',
   },
@@ -654,9 +667,9 @@ export const DE_BUNDLE: EnterpriseLocaleBundle = {
   ...EN_BUNDLE,
   locale: SUPPORTED_LOCALES[1],
   seo: {
-    metaTitle: 'LXV Inc. (Λ Ξ V) | Verteidigung · Energie · Computing | Deep-Tech in Alberta',
+    metaTitle: 'LXV Inc. (Λ Ξ V) | Infrastruktur-Partnerschaften in Alberta',
     metaDescription:
-      'LXV Inc. (Λ Ξ V | Defense | Energy | Compute) ist ein in Alberta ansässiges Deep-Tech-, kritische Rohstoffe- und autonomes Infrastrukturunternehmen unter der Unternehmensmarke Λ Ξ V.',
+      'LXV Inc. (Λ Ξ V) ist ein in Alberta ansässiges Deep-Tech- und autonomes Infrastrukturunternehmen. Wir arbeiten mit Kapitalgebern, Rechenzentrumskäufern, Mineralstoffabnehmern und kommunalen Partnern zusammen, um geschlossene saubere Infrastruktur auf revitalisierten Industriekorridoren zu deployen — unter gegenseitiger NDA und kanadischer Datensouveränität.',
     ogSiteName: 'LXV Inc. (Λ Ξ V)',
     imageAlt: 'Modulare souveräne Infrastrukturmodule in dunklem Architekturglas',
     professionalServiceType: 'Deep Technology, Kritische Rohstoffe & Autonome Infrastruktur',
@@ -740,7 +753,7 @@ export const DE_BUNDLE: EnterpriseLocaleBundle = {
   organization: {
     ...EN_BUNDLE.organization,
     tagline:
-      'LXV Inc. (Λ Ξ V | Defense | Energy | Compute) ist ein in Alberta ansässiges Deep-Tech-, kritische Rohstoffe- und autonomes Infrastrukturunternehmen unter der Unternehmensmarke Λ Ξ V.',
+      'LXV Inc. (Λ Ξ V) ist ein in Alberta ansässiges Deep-Tech- und autonomes Infrastrukturunternehmen unter der Unternehmensmarke Λ Ξ V.',
     copyrightNotice:
       '© 2026 LXV Inc. (Λ Ξ V). Nur zu Informationszwecken – kein Wertpapierangebot.',
   },
@@ -750,9 +763,9 @@ export const ES_BUNDLE: EnterpriseLocaleBundle = {
   ...EN_BUNDLE,
   locale: SUPPORTED_LOCALES[2],
   seo: {
-    metaTitle: 'LXV Inc. (Λ Ξ V) | Defensa · Energía · Cómputo | Tecnología profunda en Alberta',
+    metaTitle: 'LXV Inc. (Λ Ξ V) | Alianzas de Infraestructura en Alberta',
     metaDescription:
-      'LXV Inc. (Λ Ξ V | Defensa | Energía | Cómputo) es una empresa de Alberta de tecnología profunda, minerales críticos e infraestructura autónoma que opera bajo la marca corporativa Λ Ξ V.',
+      'LXV Inc. (Λ Ξ V) es una empresa de Alberta de tecnología profunda e infraestructura autónoma. Nos asociamos con proveedores de capital, compradores de cómputo, socios mineros y actores municipales para desplegar infraestructura limpia en circuito cerrado en corredores industriales rehabilitados — bajo NDA mutuo y residencia de datos canadiense.',
     ogSiteName: 'LXV Inc. (Λ Ξ V)',
     imageAlt: 'Módulos de infraestructura soberana y cristal arquitectónico oscuro',
     professionalServiceType: 'Tecnología profunda, Minerales críticos e Infraestructura autónoma',
@@ -836,7 +849,7 @@ export const ES_BUNDLE: EnterpriseLocaleBundle = {
   organization: {
     ...EN_BUNDLE.organization,
     tagline:
-      'LXV Inc. (Λ Ξ V | Defensa | Energía | Cómputo) es una empresa de Alberta de tecnología profunda, minerales críticos e infraestructura autónoma que opera bajo la marca corporativa Λ Ξ V.',
+      'LXV Inc. (Λ Ξ V) es una empresa de Alberta de tecnología profunda e infraestructura autónoma que opera bajo la marca corporativa Λ Ξ V.',
     copyrightNotice:
       '© 2026 LXV Inc. (Λ Ξ V). Solo informativo — no constituye oferta de valores.',
   },

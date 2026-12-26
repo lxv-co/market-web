@@ -20,7 +20,7 @@ type InfoDialog = 'cors' | 'privacy' | null;
               <span class="text-sm font-normal text-[#CFD2DC] border-l border-white/10 pl-2.5">{{ localeStore.bundle().organization.legalName }}</span>
             </div>
             <div class="text-xs text-[#20B2AA] font-mono tracking-widest uppercase">
-              Defense | Energy | Compute
+              {{ localeStore.bundle().organization.brandPillars }}
             </div>
           </div>
           <p class="text-sm text-[#8C94A8] max-w-sm font-light leading-relaxed">
